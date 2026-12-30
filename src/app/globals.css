@@ -1,3 +1,26 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ফর্মের ঘর বড় ও পরিষ্কার — মোবাইলে চাপতে সুবিধা */
+input, select, textarea {
+  font-size: 16px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(201, 162, 39, 0.55);
+  outline-offset: 1px;
+  border-color: #C9A227;
+}
+
+/* টেবিল পড়তে সহজ */
+table { border-collapse: collapse; }
+th { font-size: 13px; letter-spacing: 0.01em; }
+td { font-size: 14.5px; }
+tbody tr:hover { background: rgba(31, 45, 92, 0.04); }

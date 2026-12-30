@@ -12,6 +12,7 @@ const config: Config = {
         brand: {
           navy: "#1F2D5C",
           silver: "#7A7C80",
+          gold: "#C9A227",
           light: "#F3F4F6",
         },
       },

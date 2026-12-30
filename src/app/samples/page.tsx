@@ -8,6 +8,8 @@ type ViewMode = "garments" | "buyers" | "samples";
 
 export default function SamplesPage() {
   const [samples, setSamples] = useState<any[]>([]);
+  const [shops, setShops] = useState<any[]>([]);
+  const [shopFilter, setShopFilter] = useState("all"); // all | দোকানের নাম | none
   const [staffList, setStaffList] = useState<any[]>([]);
   const [garments, setGarments] = useState<any[]>([]); 
   const [viewMode, setViewMode] = useState<ViewMode>("garments");
@@ -18,12 +20,12 @@ export default function SamplesPage() {
   // গ্লোবাল "New Sample" ফর্মের স্টেট
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ 
-    styleNo: "", itemName: "", buyerName: "", garmentName: "", quantity: "", description: "", receivedBy: "" 
+    styleNo: "", itemName: "", buyerName: "", garmentName: "", quantity: "", description: "", receivedBy: "", shop: "" 
   });
 
   const [editingSample, setEditingSample] = useState<any>(null);
   const [editSampleData, setEditSampleData] = useState({ 
-    styleNo: "", itemName: "", buyerName: "", quantity: "", description: "" 
+    styleNo: "", itemName: "", buyerName: "", quantity: "", description: "", shop: "" 
   });
 
   const [updatingSample, setUpdatingSample] = useState<any>(null);
@@ -50,13 +52,16 @@ export default function SamplesPage() {
     const unsubGarments = onSnapshot(query(collection(db, "garments")), (snapshot) => {
       setGarments(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
     });
-    return () => { unsubSamples(); unsubStaff(); unsubGarments(); };
+    const unsubShops = onSnapshot(query(collection(db, "shops")), (snapshot) => {
+      setShops(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    });
+    return () => { unsubSamples(); unsubStaff(); unsubGarments(); unsubShops(); };
   }, []);
 
   // মেইন "New Sample" ফর্ম ওপেন করা (যেকোনো জায়গা থেকে)
   const openNewForm = () => {
     setFormData({
-      styleNo: "", itemName: "", buyerName: "", garmentName: "", quantity: "", description: "", receivedBy: ""
+      styleNo: "", itemName: "", buyerName: "", garmentName: "", quantity: "", description: "", receivedBy: "", shop: ""
     });
     setShowForm(true);
   };
@@ -74,7 +79,7 @@ export default function SamplesPage() {
         createdAt: new Date().toISOString(),
         timeline: [{ step: "Received from Buyer", date: new Date().toISOString(), party: formData.buyerName, receivedBy: formData.receivedBy }],
       });
-      setFormData({ styleNo: "", itemName: "", buyerName: "", garmentName: "", quantity: "", description: "", receivedBy: "" });
+      setFormData({ styleNo: "", itemName: "", buyerName: "", garmentName: "", quantity: "", description: "", receivedBy: "", shop: "" });
       setShowForm(false);
       alert("Success: স্যাম্পল সফলভাবে যোগ হয়েছে!");
     } catch (error) { alert("ডেটা সেভ করতে সমস্যা হয়েছে!"); }
@@ -86,7 +91,7 @@ export default function SamplesPage() {
     try {
       await updateDoc(doc(db, "samples", editingSample.id), {
         styleNo: editSampleData.styleNo, itemName: editSampleData.itemName,
-        buyerName: editSampleData.buyerName, quantity: Number(editSampleData.quantity), description: editSampleData.description
+        buyerName: editSampleData.buyerName, quantity: Number(editSampleData.quantity), description: editSampleData.description, shop: editSampleData.shop || ""
       });
       setEditingSample(null);
     } catch (error) { alert("এডিট করতে সমস্যা হয়েছে!"); }
@@ -122,10 +127,12 @@ export default function SamplesPage() {
     alert("Tracking Link copied! Send this link to the buyer.");
   };
 
-  // ডেটা গ্রুপিং
-  const garmentsList = Array.from(new Set(samples.map(s => s.garmentName).filter(Boolean)));
-  const buyersList = Array.from(new Set(samples.filter(s => s.garmentName === selectedGarment).map(s => s.buyerName)));
-  const filteredSamples = samples.filter(s => s.garmentName === selectedGarment && s.buyerName === selectedBuyer);
+  // ডেটা গ্রুপিং — দোকান অনুযায়ী ফিল্টার (পুরনো স্যাম্পলে দোকান না থাকলে "none")
+  const shopSamples = samples.filter(s => shopFilter === "all" ? true : shopFilter === "none" ? !s.shop : s.shop === shopFilter);
+  const garmentsList = Array.from(new Set(shopSamples.map(s => s.garmentName).filter(Boolean)));
+  const buyersList = Array.from(new Set(shopSamples.filter(s => s.garmentName === selectedGarment).map(s => s.buyerName)));
+  const filteredSamples = shopSamples.filter(s => s.garmentName === selectedGarment && s.buyerName === selectedBuyer);
+  const shopCount = (name: string) => samples.filter(s => s.shop === name).length;
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -148,6 +155,17 @@ export default function SamplesPage() {
         <button onClick={openNewForm} className="bg-brand-navy text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm hover:bg-brand-navy/90 transition">
           <PlusCircle size={18} /> New Sample
         </button>
+      </div>
+
+      {/* দোকান অনুযায়ী ফিল্টার */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        <button onClick={() => { setShopFilter("all"); setViewMode("garments"); }} className={`px-4 py-2 rounded-full text-sm font-bold border transition ${shopFilter === "all" ? "bg-brand-navy text-white border-brand-navy" : "bg-white text-gray-600 border-gray-200"}`}>সব দোকান ({samples.length})</button>
+        {shops.map(shop => (
+          <button key={shop.id} onClick={() => { setShopFilter(shop.name); setViewMode("garments"); }} className={`px-4 py-2 rounded-full text-sm font-bold border transition ${shopFilter === shop.name ? "bg-[#C9A227] text-brand-navy border-[#C9A227]" : "bg-white text-gray-600 border-gray-200"}`}>{shop.name} ({shopCount(shop.name)})</button>
+        ))}
+        {samples.some(s => !s.shop) && (
+          <button onClick={() => { setShopFilter("none"); setViewMode("garments"); }} className={`px-4 py-2 rounded-full text-sm font-bold border transition ${shopFilter === "none" ? "bg-gray-600 text-white border-gray-600" : "bg-white text-gray-500 border-gray-200"}`}>দোকান বসানো নেই ({samples.filter(s => !s.shop).length})</button>
+        )}
       </div>
 
       {/* গ্লোবাল New Sample ফর্ম */}
@@ -180,6 +198,13 @@ export default function SamplesPage() {
             <input required type="number" placeholder="Quantity" className="border p-2 rounded-lg" value={formData.quantity} onChange={(e) => setFormData({...formData, quantity: e.target.value})} />
             <input placeholder="Description" className="border p-2 rounded-lg md:col-span-2" value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} />
             
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium mb-1">কোন দোকানের স্যাম্পল?</label>
+              <select className="w-full border p-2 rounded-lg" value={formData.shop} onChange={(e) => setFormData({...formData, shop: e.target.value})}>
+                <option value="">-- দোকান বেছে নিন --</option>
+                {shops.map((shop) => <option key={shop.id} value={shop.name}>{shop.name}</option>)}
+              </select>
+            </div>
             <select required className="border p-2 rounded-lg md:col-span-2" value={formData.receivedBy} onChange={(e) => setFormData({...formData, receivedBy: e.target.value})}>
               <option value="" disabled>-- Received By (Staff) --</option>
               {staffList.map((staff) => <option key={staff.id} value={staff.email}>{staff.email}</option>)}
@@ -230,7 +255,7 @@ export default function SamplesPage() {
                   <button onClick={() => handleCopyLink(sample.id)} className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-lg" title="Copy Tracking Link">
                     <Share2 size={16} />
                   </button>
-                  <button onClick={() => { setEditingSample(sample); setEditSampleData({ styleNo: sample.styleNo, itemName: sample.itemName, buyerName: sample.buyerName, quantity: sample.quantity, description: sample.description || "" }); }} className="text-gray-400 hover:text-brand-navy bg-gray-50 p-1.5 rounded-lg">
+                  <button onClick={() => { setEditingSample(sample); setEditSampleData({ styleNo: sample.styleNo, itemName: sample.itemName, buyerName: sample.buyerName, quantity: sample.quantity, description: sample.description || "", shop: sample.shop || "" }); }} className="text-gray-400 hover:text-brand-navy bg-gray-50 p-1.5 rounded-lg">
                     <Edit size={16} />
                   </button>
                   <button onClick={() => handleDeleteSample(sample.id)} className="text-gray-400 hover:text-red-600 bg-gray-50 p-1.5 rounded-lg">
@@ -242,6 +267,9 @@ export default function SamplesPage() {
                   <div>
                     <h3 className="font-bold text-brand-navy text-base">{sample.itemName} ({sample.styleNo})</h3>
                     <p className="text-gray-500 text-xs">Qty: {sample.quantity} pcs</p>
+                    {sample.shop
+                      ? <span className="inline-block mt-1 bg-[#C9A227]/15 text-[#8A6D14] px-2 py-0.5 rounded-full text-[11px] font-bold">{sample.shop}</span>
+                      : <span className="inline-block mt-1 bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full text-[11px]">দোকান বসানো নেই — Edit করে বসান</span>}
                   </div>
                   <div className="text-right">
                     <span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold uppercase block mb-1">{sample.currentStatus}</span>
@@ -285,6 +313,12 @@ export default function SamplesPage() {
               <div><label className="block text-xs font-medium mb-1">Buyer Name</label><input required className="w-full border p-1.5 rounded-lg" value={editSampleData.buyerName} onChange={(e) => setEditSampleData({...editSampleData, buyerName: e.target.value})} /></div>
               <div><label className="block text-xs font-medium mb-1">Quantity</label><input required type="number" className="w-full border p-1.5 rounded-lg" value={editSampleData.quantity} onChange={(e) => setEditSampleData({...editSampleData, quantity: e.target.value})} /></div>
               <div><label className="block text-xs font-medium mb-1">Description</label><input className="w-full border p-1.5 rounded-lg" value={editSampleData.description} onChange={(e) => setEditSampleData({...editSampleData, description: e.target.value})} /></div>
+              <div><label className="block text-xs font-medium mb-1">কোন দোকানের স্যাম্পল?</label>
+                <select className="w-full border p-1.5 rounded-lg" value={editSampleData.shop} onChange={(e) => setEditSampleData({...editSampleData, shop: e.target.value})}>
+                  <option value="">-- দোকান বেছে নিন --</option>
+                  {shops.map((shop) => <option key={shop.id} value={shop.name}>{shop.name}</option>)}
+                </select>
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setEditingSample(null)} className="px-3 py-1.5 border rounded-lg text-sm">Cancel</button>
                 <button type="submit" className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm">Save</button>

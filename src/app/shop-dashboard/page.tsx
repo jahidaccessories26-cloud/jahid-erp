@@ -82,7 +82,7 @@ function ShopDashboardContent() {
   return (
     <div className="max-w-5xl mx-auto pb-10 px-2 md:px-0">
       <div className="flex items-center gap-3 mb-4">
-        <button onClick={() => router.push("/")} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
+        <button onClick={() => router.push("/admin")} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
         <h2 className="text-xl md:text-2xl font-bold text-brand-navy">{shopName} Dashboard</h2>
       </div>
 

@@ -196,7 +196,7 @@ export default function ShopInventoryPage() {
     <div className="max-w-5xl mx-auto pb-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push("/")} className="bg-gray-100 p-2 rounded-lg hover:bg-gray-200 transition">
+          <button onClick={() => router.push("/admin")} className="bg-gray-100 p-2 rounded-lg hover:bg-gray-200 transition">
             <ArrowLeft size={20} className="text-gray-600" />
           </button>
           <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Shop Inventory</h2>

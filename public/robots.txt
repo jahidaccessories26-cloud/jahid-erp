@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /sales
+Disallow: /buyer-statement
+Disallow: /samples
+Disallow: /shop-inventory
+Disallow: /shop-statement
+Disallow: /shop-dashboard
+Disallow: /daily-report
+Disallow: /warehouse
+Disallow: /products
+Disallow: /categories
+Disallow: /bulk-upload
+Disallow: /staff
+Disallow: /orders
+Disallow: /pos
+Disallow: /stock-logs
+Disallow: /shops
+Disallow: /track
+Disallow: /purchase
+
+Sitemap: https://jahidaccessories.com/sitemap.xml

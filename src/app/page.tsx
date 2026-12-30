@@ -1,200 +1,181 @@
 // @ts-nocheck
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import { db } from "../lib/firebase";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
-import { useRouter } from "next/navigation";
-import { Store, Package, Wallet, ArrowRight, Factory } from "lucide-react";
+import { collection, getDocs } from "firebase/firestore";
+import { Phone, Mail, MapPin, Store, MessageCircle, ShieldCheck, Package, Truck, Scissors } from "lucide-react";
 
-const CACHE_KEY = "homeCacheV1";
-const money = (n: any) => "৳" + (Math.round(Number(n || 0) * 100) / 100).toLocaleString("en-IN");
+const PHONE = "01701665861";
+const EMAIL = "jahidaccessories26@gmail.com";
+const ADDRESS = "M-2 Mayakatara, ঢাকা-১১০০";
 
-const dayKey = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+// Firestore থেকে ক্যাটাগরি না এলে এই সাধারণ ধরনগুলো দেখানো হয় (ছবি নয়, কার্ড)
+const FALLBACK_CATEGORIES = [
+  "বোতাম (Button)", "জিপার (Zipper)", "সুতা (Thread)", "লেবেল (Label)",
+  "ইলাস্টিক (Elastic)", "লেইস (Lace)", "হুক ও আই (Hook & Eye)", "বকলেস (Buckle)",
+  "রিবন (Ribbon)", "ভেলক্রো (Velcro)", "স্ন্যাপ বোতাম (Snap Button)", "ড্রস্ট্রিং (Drawstring)",
+];
 
-// সংখ্যা না আসা পর্যন্ত ঝিমিয়ে থাকা ধূসর বক্স দেখায়
-function Num({ value, className = "" }: { value: any; className?: string }) {
-  if (value === undefined || value === null) {
-    return <span className="inline-block w-20 h-5 bg-gray-200 rounded animate-pulse align-middle" />;
-  }
-  return <span className={className}>{money(value)}</span>;
-}
-
-function SkeletonCard() {
-  return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-pulse">
-      <div className="bg-gray-200 h-20" />
-      <div className="p-4 space-y-3">
-        <div className="bg-gray-100 h-14 rounded-xl" />
-        <div className="bg-gray-100 h-10 rounded-xl" />
-      </div>
-    </div>
-  );
-}
-
-export default function HomePage() {
-  const router = useRouter();
-  const [shops, setShops] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
-  const [shopInv, setShopInv] = useState<any[]>([]);
-  const [todayStatements, setTodayStatements] = useState<any[]>([]);
-  const [todayParty, setTodayParty] = useState<any[]>([]);
-  const [fresh, setFresh] = useState(false);
-  const [cache, setCache] = useState<any>(null);
-  const ready = useRef<any>({});
+export default function PublicHome() {
+  const [categories, setCategories] = useState<string[]>(FALLBACK_CATEGORIES);
 
   useEffect(() => {
-    // আগের বার যা দেখা গিয়েছিল, সেটা সাথে সাথে দেখানো হয়
-    try {
-      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (c) setCache(c);
-    } catch (e) {}
-
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const startIso = start.toISOString();
-
-    const mark = (k: string) => {
-      ready.current[k] = true;
-      if (Object.keys(ready.current).length >= 5) setFresh(true);
-    };
-
-    const subs = [
-      onSnapshot(query(collection(db, "shops")), s => { setShops(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("shops"); }),
-      onSnapshot(query(collection(db, "products")), s => { setProducts(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("products"); }),
-      onSnapshot(query(collection(db, "shop_inventories")), s => { setShopInv(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("inv"); }),
-      onSnapshot(query(collection(db, "shop_statements"), where("date", ">=", startIso)), s => { setTodayStatements(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("stm"); }),
-      onSnapshot(query(collection(db, "buyer_orders"), where("date", ">=", startIso)), s => { setTodayParty(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("party"); }),
-    ];
-    return () => subs.forEach(u => u());
+    // শুধু ক্যাটাগরির নাম পড়া হয় — দাম/স্টক কখনো পাবলিক পেজে নয়।
+    // rules-এ অনুমতি না থাকলে নীরবে সাধারণ কার্ডই থাকবে।
+    getDocs(collection(db, "categories"))
+      .then((s) => {
+        const names = s.docs.map((d) => d.data().name).filter(Boolean);
+        if (names.length) setCategories(names);
+      })
+      .catch(() => {});
   }, []);
 
-  // ---------- সংখ্যা হিসাব ----------
-  const live: any = { warehouse: { value: 0, count: 0 }, shops: {} };
-  products.forEach(p => (p.variations || []).forEach((v: any) => {
-    live.warehouse.value += Number(v.stock || 0) * Number(v.costPrice || 0);
-    live.warehouse.count += 1;
-  }));
-  shops.forEach(s => { live.shops[s.name] = { sales: 0, party: 0, stock: 0 }; });
-  shopInv.forEach(i => { const r = live.shops[i.shop]; if (r) r.stock += Number(i.stock || 0) * Number(i.costPrice || 0); });
-  todayStatements.forEach(s => { const r = live.shops[s.shop]; if (r && s.type === "Sale") r.sales += Number(s.amount || 0); });
-  todayParty.forEach(t => { const r = live.shops[t.shop]; if (r && t.type === "Delivery") r.party += Number(t.amount || 0); });
-
-  // সব তথ্য এলে সেটা ফোনে জমা রাখা হয়, পরের বার দ্রুত দেখানোর জন্য
-  useEffect(() => {
-    if (!fresh) return;
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ day: dayKey(), shops: shops.map(s => ({ id: s.id, name: s.name })), summary: live }));
-    } catch (e) {}
-  }, [fresh, shops, products, shopInv, todayStatements, todayParty]);
-
-  const sameDay = cache?.day === dayKey();
-  const shopList = shops.length > 0 ? shops : (cache?.shops || []);
-  const src = fresh ? live : cache?.summary;
-  const wh = src?.warehouse;
-  const shopStat = (name: string) => {
-    const r = src?.shops?.[name];
-    if (!r) return {};
-    // পুরনো দিনের বিক্রির সংখ্যা নতুন দিনে দেখানো হয় না
-    return fresh || sameDay ? r : { stock: r.stock };
-  };
-
-  let dateLabel = "";
-  try { dateLabel = new Date().toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long" }); } catch (e) {}
-
   return (
-    <div className="max-w-5xl mx-auto p-4 pb-10">
-      <div className="mb-5">
-        <p className="text-sm text-gray-500">{dateLabel}</p>
-        <h1 className="text-2xl font-bold text-brand-navy">Welcome, Jahid</h1>
-        {!fresh && (
-          <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-            <span className="inline-block w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span> তথ্য আপডেট হচ্ছে...
+    <div className="min-h-screen bg-[#F7F5EF] text-slate-800">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center">
+            <img src="/logo.svg" alt="Jahid Accessories" className="h-11 md:h-14 w-auto" />
+          </Link>
+          <nav className="hidden md:flex items-center gap-6 font-semibold text-[#1F2D5C]">
+            <a href="#products" className="hover:text-[#C9A227]">পণ্য</a>
+            <a href="#about" className="hover:text-[#C9A227]">আমাদের সম্পর্কে</a>
+            <a href="#shops" className="hover:text-[#C9A227]">দোকান</a>
+            <a href="#contact" className="hover:text-[#C9A227]">যোগাযোগ</a>
+          </nav>
+          <a href={`tel:+88${PHONE}`} className="flex items-center gap-2 bg-[#1F2D5C] text-white font-bold px-4 py-2 rounded-full text-sm md:text-base">
+            <Phone size={17} /> {PHONE}
+          </a>
+        </div>
+      </header>
+
+      <section className="bg-gradient-to-br from-[#16224A] via-[#1F2D5C] to-[#2C3E7A] text-white">
+        <div className="max-w-6xl mx-auto px-4 py-14 md:py-20 text-center">
+          <img src="/logo-dark.svg" alt="Jahid Accessories" className="h-20 md:h-28 w-auto mx-auto mb-6" />
+          <h1 className="text-3xl md:text-5xl font-extrabold leading-snug">
+            গার্মেন্টস এক্সেসরিজের<br />বিশ্বস্ত ঠিকানা
+          </h1>
+          <p className="mt-4 text-base md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed">
+            Jahid Accessories — মিরপুর ও সদরঘাটে আমাদের দোকান। বোতাম, জিপার, সুতা, লেবেলসহ
+            সব ধরনের গার্মেন্টস এক্সেসরিজ পাইকারি ও খুচরায় পাবেন।
           </p>
-        )}
-      </div>
-
-      {/* মালিকের জন্য: দৈনিক মোট হিসাব ও মাল কেনা */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
-        <div onClick={() => router.push("/daily-report")} className="bg-brand-navy text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
-          <div className="bg-white/15 p-3 rounded-xl"><Wallet size={24} /></div>
-          <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">দৈনিক মোট হিসাব</h2>
-            <p className="text-xs text-white/70">লাভ-লস, মালের দাম, পার্টির পাওনা, আমার দেনা</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href={`https://wa.me/88${PHONE}`} target="_blank" rel="noreferrer"
+               className="flex items-center gap-2 bg-[#25D366] text-white font-bold px-6 py-3 rounded-full text-base md:text-lg shadow-lg">
+              <MessageCircle size={20} /> WhatsApp করুন
+            </a>
+            <a href="#products" className="flex items-center gap-2 bg-[#C9A227] text-[#16224A] font-bold px-6 py-3 rounded-full text-base md:text-lg shadow-lg">
+              <Package size={20} /> পণ্য দেখুন
+            </a>
           </div>
-          <ArrowRight size={20} className="text-white/70" />
-        </div>
-        <div onClick={() => router.push("/purchase")} className="bg-emerald-700 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
-          <div className="bg-white/15 p-3 rounded-xl"><Factory size={24} /></div>
-          <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">মাল কেনা</h2>
-            <p className="text-xs text-white/70">লোকাল থেকে কেনা, ফ্যাক্টরিতে অর্ডার, মাল পাওয়া</p>
-          </div>
-          <ArrowRight size={20} className="text-white/70" />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* ওয়্যারহাউস কার্ড */}
-        <div onClick={() => router.push("/shop-dashboard?shop=Warehouse")} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition">
-          <div className="bg-brand-navy text-white p-4 flex items-center gap-3">
-            <div className="bg-white/15 p-3 rounded-xl"><Package size={24} /></div>
-            <div>
-              <h2 className="font-bold text-lg leading-tight">Warehouse</h2>
-              <p className="text-xs text-white/70">মেইন স্টোর</p>
-            </div>
-          </div>
-          <div className="p-4 space-y-3">
-            <div className="bg-gray-50 rounded-xl p-3">
-              <p className="text-xs text-gray-500">মোট মালের দাম</p>
-              <p className="text-xl font-bold text-brand-navy"><Num value={wh?.value} /></p>
-            </div>
-            <div className="flex justify-between items-center text-sm px-1">
-              <span className="text-gray-500">আইটেম (সাইজ/রঙসহ)</span>
-              <b className="text-brand-navy">{wh ? wh.count : "…"}</b>
-            </div>
-          </div>
-          <div className="border-t px-4 py-2 text-sm font-bold text-brand-navy flex justify-between items-center">খুলুন <ArrowRight size={16} /></div>
-        </div>
-
-        {/* লোড হওয়ার সময় ফাঁকা কার্ড */}
-        {shopList.length === 0 && !fresh && (<><SkeletonCard /><SkeletonCard /></>)}
-
-        {/* দোকানের কার্ড */}
-        {shopList.map((shop: any) => {
-          const st: any = shopStat(shop.name);
-          return (
-            <div key={shop.id} onClick={() => router.push(`/shop-dashboard?shop=${shop.name}`)} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition">
-              <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-4 flex items-center gap-3">
-                <div className="bg-white/20 p-3 rounded-xl"><Store size={24} /></div>
-                <div>
-                  <h2 className="font-bold text-lg leading-tight">{shop.name}</h2>
-                  <p className="text-xs text-white/80">দোকান</p>
-                </div>
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto text-left">
+            {[
+              { icon: ShieldCheck, t: "মানসম্মত পণ্য", d: "যাচাই করা এক্সেসরিজ, সঠিক মাপ ও রঙ" },
+              { icon: Store, t: "দুইটি দোকান", d: "মিরপুর ও সদরঘাট — কাছে যেটা, সেখানেই আসুন" },
+              { icon: Truck, t: "সারা দেশে সরবরাহ", d: "অর্ডার করলে বাংলাদেশের যেকোনো জায়গায় পাঠানো হয়" },
+            ].map((c) => (
+              <div key={c.t} className="bg-white/10 border border-white/15 rounded-2xl p-4">
+                <c.icon className="text-[#E3C565] mb-2" size={26} />
+                <div className="font-bold text-lg">{c.t}</div>
+                <div className="text-white/80 text-sm mt-1 leading-relaxed">{c.d}</div>
               </div>
-              <div className="p-4 space-y-3">
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-green-50 rounded-xl p-3">
-                    <p className="text-[11px] text-gray-500">আজকের লোকাল বিক্রি</p>
-                    <p className="font-bold text-green-700"><Num value={st.sales} /></p>
-                  </div>
-                  <div className="bg-blue-50 rounded-xl p-3">
-                    <p className="text-[11px] text-gray-500">আজকের পার্টি বিল</p>
-                    <p className="font-bold text-blue-700"><Num value={st.party} /></p>
-                  </div>
-                </div>
-                <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-xs text-gray-500">মালের দাম</span>
-                  <b className="text-brand-navy"><Num value={st.stock} /></b>
-                </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="products" className="max-w-6xl mx-auto px-4 py-14">
+        <h2 className="text-2xl md:text-4xl font-extrabold text-[#1F2D5C] text-center">আমাদের পণ্য</h2>
+        <p className="text-center text-slate-600 mt-2 text-base md:text-lg">
+          দাম ও স্টক জানতে কল বা WhatsApp করুন — <a className="font-bold text-[#1F2D5C]" href={`tel:+88${PHONE}`}>{PHONE}</a>
+        </p>
+        <div className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+          {categories.map((name) => (
+            <a key={name} href={`https://wa.me/88${PHONE}?text=${encodeURIComponent("আসসালামু আলাইকুম, " + name + " সম্পর্কে জানতে চাই।")}`}
+               target="_blank" rel="noreferrer"
+               className="bg-white rounded-2xl border border-[#E7E0CC] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-5 text-center">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#1F2D5C] flex items-center justify-center">
+                <Scissors className="text-[#E3C565]" size={26} />
               </div>
-              <div className="border-t px-4 py-2 text-sm font-bold text-green-700 flex justify-between items-center">খুলুন <ArrowRight size={16} /></div>
+              <div className="mt-3 font-bold text-[#1F2D5C] text-base md:text-lg leading-snug">{name}</div>
+              <div className="mt-1 text-sm text-[#C9A227] font-semibold">জানতে WhatsApp করুন</div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section id="about" className="bg-white border-y border-[#E7E0CC]">
+        <div className="max-w-4xl mx-auto px-4 py-14 text-center">
+          <h2 className="text-2xl md:text-4xl font-extrabold text-[#1F2D5C]">আমাদের সম্পর্কে</h2>
+          <p className="mt-4 text-base md:text-lg leading-relaxed text-slate-700">
+            Jahid Accessories বাংলাদেশের গার্মেন্টস শিল্পের জন্য এক্সেসরিজ সরবরাহ করে আসছে।
+            ঢাকার মিরপুর ও সদরঘাটে আমাদের দুইটি দোকান রয়েছে। ছোট কারখানা থেকে বড় গার্মেন্টস —
+            সবার প্রয়োজন অনুযায়ী মানসম্মত পণ্য সঠিক সময়ে পৌঁছে দেওয়াই আমাদের কাজ।
+          </p>
+        </div>
+      </section>
+
+      <section id="shops" className="max-w-6xl mx-auto px-4 py-14">
+        <h2 className="text-2xl md:text-4xl font-extrabold text-[#1F2D5C] text-center">আমাদের দোকান</h2>
+        <div className="mt-8 grid md:grid-cols-2 gap-5 max-w-3xl mx-auto">
+          {[
+            { name: "মিরপুর দোকান", area: "Mirpur, Dhaka" },
+            { name: "সদরঘাট দোকান", area: "Sadarghat, Dhaka" },
+          ].map((s) => (
+            <div key={s.name} className="bg-[#1F2D5C] text-white rounded-3xl p-6 shadow-lg">
+              <Store className="text-[#E3C565]" size={32} />
+              <div className="mt-3 text-2xl font-extrabold">{s.name}</div>
+              <div className="text-white/80 mt-1 flex items-center gap-1"><MapPin size={16} /> {s.area}</div>
+              <a href={`tel:+88${PHONE}`} className="mt-4 inline-flex items-center gap-2 bg-[#C9A227] text-[#16224A] font-bold px-5 py-2.5 rounded-full">
+                <Phone size={17} /> {PHONE}
+              </a>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="contact" className="bg-white border-t border-[#E7E0CC]">
+        <div className="max-w-4xl mx-auto px-4 py-14 text-center">
+          <h2 className="text-2xl md:text-4xl font-extrabold text-[#1F2D5C]">যোগাযোগ করুন</h2>
+          <div className="mt-8 grid sm:grid-cols-3 gap-4 text-left">
+            <a href={`tel:+88${PHONE}`} className="bg-[#F7F5EF] rounded-2xl p-5 border border-[#E7E0CC]">
+              <Phone className="text-[#C9A227]" size={26} />
+              <div className="font-bold text-[#1F2D5C] mt-2">ফোন / WhatsApp</div>
+              <div className="text-slate-700 mt-1">{PHONE}</div>
+            </a>
+            <a href={`mailto:${EMAIL}`} className="bg-[#F7F5EF] rounded-2xl p-5 border border-[#E7E0CC] break-all">
+              <Mail className="text-[#C9A227]" size={26} />
+              <div className="font-bold text-[#1F2D5C] mt-2">ইমেইল</div>
+              <div className="text-slate-700 mt-1">{EMAIL}</div>
+            </a>
+            <div className="bg-[#F7F5EF] rounded-2xl p-5 border border-[#E7E0CC]">
+              <MapPin className="text-[#C9A227]" size={26} />
+              <div className="font-bold text-[#1F2D5C] mt-2">ঠিকানা</div>
+              <div className="text-slate-700 mt-1">{ADDRESS}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-[#16224A] text-white">
+        <div className="max-w-6xl mx-auto px-4 py-10 flex flex-col md:flex-row items-center justify-between gap-5">
+          <img src="/logo-dark.svg" alt="Jahid Accessories" className="h-14 w-auto" />
+          <div className="text-center md:text-right text-white/80 text-sm leading-relaxed">
+            <div>{ADDRESS} · {PHONE}</div>
+            <div>{EMAIL} · jahidaccessories.com</div>
+            <div className="mt-2">© {new Date().getFullYear()} Jahid Accessories</div>
+          </div>
+        </div>
+        <div className="border-t border-white/10 py-3 text-center">
+          <Link href="/login" className="text-white/50 text-xs hover:text-white">Admin Login</Link>
+        </div>
+      </footer>
+
+      <a href={`https://wa.me/88${PHONE}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"
+         className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white shadow-xl flex items-center justify-center">
+        <MessageCircle size={28} />
+      </a>
     </div>
   );
 }

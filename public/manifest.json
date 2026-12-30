@@ -1,20 +1,11 @@
 {
-  "name": "Jahid Accessories ERP",
-  "short_name": "Jahid ERP",
+  "name": "Jahid Accessories",
+  "short_name": "Jahid Accessories",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F3F4F6",
+  "background_color": "#F7F5EF",
   "theme_color": "#1F2D5C",
   "icons": [
-    {
-      "src": "https://ui-avatars.com/api/?name=Jahid&background=1F2D5C&color=fff&size=192",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "https://ui-avatars.com/api/?name=Jahid&background=1F2D5C&color=fff&size=512",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }
