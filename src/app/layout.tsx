@@ -13,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [userRole, setUserRole] = useState("");
   const [userName, setUserName] = useState("");
   const [activeShop, setActiveShop] = useState("");
+  const [authReady, setAuthReady] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     const unsub = auth.onAuthStateChanged(async (user) => {
       if (user && user.email) {
+        setAuthReady(true);
         if (user.email === "admin@jahid.com") {
           setUserRole("admin");
           setUserName("Admin");
@@ -120,6 +122,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </head>
         <body>
           {children}
+        </body>
+      </html>
+    );
+  }
+
+  // Admin pages: show nothing until login is confirmed (no flash of admin UI/data)
+  if (!authReady) {
+    return (
+      <html lang="en">
+        <head>
+          <title>Jahid Accessories — Admin</title>
+          <meta name="robots" content="noindex, nofollow" />
+          <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        </head>
+        <body>
+          <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F6F4EF]">
+            <img src="/logo.svg" alt="Jahid Accessories" className="h-12 w-auto" />
+            <p className="text-sm text-gray-500">Checking login…</p>
+          </div>
         </body>
       </html>
     );
