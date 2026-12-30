@@ -598,8 +598,7 @@ export default function WarehousePage() {
                   }}
                   className="text-blue-500 bg-blue-50 hover:bg-blue-100 p-1.5 rounded-md"
                 >
-                  <Edit size={14} />
-                </button>
+                  <Edit size={14} /> Edit</button>
               </div>
 
               <div className="flex justify-between items-start border-b pb-2 pr-8">
@@ -658,7 +657,7 @@ export default function WarehousePage() {
                       </td>
                       <td className="px-2 py-3 text-right font-bold text-brand-navy">{v.stock}</td>
                       <td className="px-2 py-3 text-center flex justify-center gap-2">
-                        <button onClick={() => { setEditData({ productId: product.id, varIndex: i, newStock: v.stock, newPrice: v.costPrice }); setShowEditModal(true); }} className="bg-gray-100 text-gray-600 p-2 rounded-lg hover:bg-gray-200 transition"><Edit size={18} /></button>
+                        <button onClick={() => { setEditData({ productId: product.id, varIndex: i, newStock: v.stock, newPrice: v.costPrice }); setShowEditModal(true); }} className="bg-gray-100 text-gray-600 p-2 rounded-lg hover:bg-gray-200 transition"><Edit size={18} /> Edit</button>
                         <button onClick={() => addToCart(product, i)} className="bg-blue-50 text-blue-600 p-2 rounded-lg hover:bg-blue-100 transition"><PlusCircle size={18} /></button>
                       </td>
                     </tr>

@@ -256,8 +256,7 @@ export default function SamplesPage() {
                     <Share2 size={16} />
                   </button>
                   <button onClick={() => { setEditingSample(sample); setEditSampleData({ styleNo: sample.styleNo, itemName: sample.itemName, buyerName: sample.buyerName, quantity: sample.quantity, description: sample.description || "", shop: sample.shop || "" }); }} className="text-gray-400 hover:text-brand-navy bg-gray-50 p-1.5 rounded-lg">
-                    <Edit size={16} />
-                  </button>
+                    <Edit size={16} /> Edit</button>
                   <button onClick={() => handleDeleteSample(sample.id)} className="text-gray-400 hover:text-red-600 bg-gray-50 p-1.5 rounded-lg">
                     <Trash2 size={16} />
                   </button>

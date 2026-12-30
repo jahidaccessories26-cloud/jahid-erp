@@ -235,7 +235,7 @@ function SalesHistoryContent() {
               <div className="flex justify-between items-center text-xs">
                 <span className="text-gray-500">Qty: {sale.qty || "-"} | Price: ৳{sale.price || "-"}</span>
                 <div className="flex gap-2">
-                  <button onClick={() => openEdit(sale)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14}/></button>
+                  <button onClick={() => openEdit(sale)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14}/> Edit</button>
                   <button onClick={() => handleDelete(sale)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={14}/></button>
                 </div>
               </div>
@@ -258,7 +258,7 @@ function SalesHistoryContent() {
                 <td className="px-3 py-3 text-right">৳{sale.price || "-"}</td>
                 <td className="px-3 py-3 text-right font-bold text-green-600">৳{sale.amount}</td>
                 <td className="px-3 py-3 flex justify-center gap-2">
-                  <button onClick={() => openEdit(sale)} className="p-1 text-blue-600 bg-blue-50 rounded"><Edit size={14}/></button>
+                  <button onClick={() => openEdit(sale)} className="p-1 text-blue-600 bg-blue-50 rounded"><Edit size={14}/> Edit</button>
                   <button onClick={() => handleDelete(sale)} className="p-1 text-red-600 bg-red-50 rounded"><Trash2 size={14}/></button>
                 </td>
               </tr>

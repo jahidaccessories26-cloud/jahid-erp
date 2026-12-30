@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     { title: "মূল / Main", links: [
       { name: "ড্যাশবোর্ড / Dashboard", href: "/admin", icon: LayoutDashboard },
       { name: "দৈনিক হিসাব / Daily Report", href: "/daily-report", icon: Wallet, adminOnly: true },
-      { name: "মাল কেনা / Purchase", href: "/purchase", icon: Factory, adminOnly: true },
+      { name: "পার্টি থেকে মাল / Purchase", href: "/purchase", icon: Factory, adminOnly: true },
     ]},
     { title: "দোকান / Shop", links: [
       { name: "বিক্রি / Sales", href: "/sales", icon: ShoppingCart, needsShop: true },

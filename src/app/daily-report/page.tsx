@@ -149,8 +149,8 @@ export default function DailyReportPage() {
 
   const buyerMap: any = {};
   partyAll.forEach(x => {
-    const id = x.buyerId || x.buyerName || "?";
-    if (!buyerMap[id]) buyerMap[id] = { name: "", bill: 0, paid: 0 };
+    const id = `${x.buyerId || x.buyerName || "?"}|${x.shop || ""}`;
+    if (!buyerMap[id]) buyerMap[id] = { name: "", shop: x.shop || "", bill: 0, paid: 0 };
     if (x.type === "Delivery") { buyerMap[id].bill += Number(x.amount || 0); buyerMap[id].name = x.companyName ? `${x.companyName} (${x.buyerName || ""})` : (x.buyerName || buyerMap[id].name); }
     else { buyerMap[id].paid += Number(x.amount || 0); if (!buyerMap[id].name) buyerMap[id].name = x.buyerName || ""; }
   });
@@ -186,19 +186,19 @@ export default function DailyReportPage() {
         } else {
           const ref = await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "Creditor", name, kind: form.kind, forShop: form.forShop || "", amount: 0, date: new Date().toISOString() });
           if (Number(form.opening) > 0) {
-            await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: ref.id, amount: Number(form.opening), note: "Old due", date: new Date().toISOString() });
+            await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: ref.id, forShop: form.forShop || "", amount: Number(form.opening), note: "Old due", date: new Date().toISOString() });
           }
         }
       } else if (modal === "debt") {
         if (!(amount > 0)) return alert("Enter amount!");
-        await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: form.creditorId, amount, note: (form.note || "").trim(), date: dateToIso(form.date) });
+        await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: form.creditorId, forShop: form.forShop || "", amount, note: (form.note || "").trim(), date: dateToIso(form.date) });
       } else if (modal === "pay") {
         if (!(amount > 0)) return alert("Enter amount!");
         if (!form.shop) return alert("Select which shop paid!");
-        await addDoc(collection(db, "shop_statements"), { shop: form.shop, type: "PaidOut", category: "", title: form.creditorName, note: (form.note || "").trim(), amount, creditorId: form.creditorId, date: dateToIso(form.date) });
+        await addDoc(collection(db, "shop_statements"), { shop: form.shop, type: "PaidOut", category: "", title: form.creditorName, note: (form.note || "").trim(), amount, creditorId: form.creditorId, forShop: form.forShop || form.shop, date: dateToIso(form.date) });
       } else if (modal === "edit") {
         if (!(amount > 0)) return alert("Enter amount!");
-        await updateDoc(doc(db, "shop_statements", form.id), { amount, note: (form.note || "").trim(), ...(form.date !== form.origDate ? { date: dateToIso(form.date) } : {}) });
+        await updateDoc(doc(db, "shop_statements", form.id), { amount, note: (form.note || "").trim(), forShop: form.forShop || "", ...(form.type === "PaidOut" && form.shop ? { shop: form.shop } : {}), ...(form.date !== form.origDate ? { date: dateToIso(form.date) } : {}) });
       }
       setModal(""); alert("Saved!");
     } catch (error) { alert("Something went wrong!"); }
@@ -380,13 +380,13 @@ export default function DailyReportPage() {
       {/* */}
       <div className="bg-white rounded-xl border mb-4">
         <button onClick={() => setShowBuyerDues(!showBuyerDues)} className="w-full p-3 flex justify-between items-center">
-          <span className="font-bold text-green-700 text-sm">Who Owes How Much ({buyerDues.length} people)</span>
+          <span className="font-bold text-green-700 text-sm">পার্টি আমার কাছে কত পাবে / Who Owes Me ({buyerDues.length})</span>
           {showBuyerDues ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
         {showBuyerDues && (
           <div className="px-3 pb-3">
             {buyerDues.length === 0 && <p className="text-xs text-gray-500">No one has any due.</p>}
-            {buyerDues.map((b, i) => <div key={i} className="flex justify-between text-sm border-t py-1"><span className="text-gray-700">{b.name}</span><b className="text-green-600">{money(b.due)}</b></div>)}
+            {buyerDues.map((b, i) => <div key={i} className="flex justify-between text-sm border-t py-1"><span className="text-gray-700">{b.name} <span className="text-xs text-gray-400">({b.shop || "দোকান বসানো নেই"})</span></span><b className="text-green-600">{money(b.due)}</b></div>)}
           </div>
         )}
       </div>
@@ -411,14 +411,14 @@ export default function DailyReportPage() {
                   <p className="text-[11px] text-gray-500">বাকি / Due</p>
                   <p className={`font-bold text-lg ${c.balance > 0 ? "text-red-600" : "text-green-600"}`}>{money(c.balance)}</p>
                   <div className="flex gap-1 justify-end mt-1">
-                    <button onClick={() => openModal("creditor", { id: c.id, name: c.name, kind: c.kind || "Supplier", opening: "", forShop: c.forShop || "" })} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={13} /></button>
+                    <button onClick={() => openModal("creditor", { id: c.id, name: c.name, kind: c.kind || "Supplier", opening: "", forShop: c.forShop || "" })} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={13} /> Edit</button>
                     <button onClick={() => deleteCreditor(c)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={13} /></button>
                   </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 px-3 pb-3">
-                <button onClick={() => openModal("debt", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "" })} className="bg-orange-500 text-white py-2 rounded-lg text-sm font-bold">+ Add Payable</button>
-                <button onClick={() => openModal("pay", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "", shop: c.forShop || shops[0]?.name || "" })} className="bg-green-600 text-white py-2 rounded-lg text-sm font-bold">I Paid</button>
+                <button onClick={() => openModal("debt", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "", forShop: c.forShop || shops[0]?.name || "" })} className="bg-orange-500 text-white py-2 rounded-lg text-sm font-bold">+ Add Payable</button>
+                <button onClick={() => openModal("pay", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "", shop: c.forShop || shops[0]?.name || "", forShop: c.forShop || shops[0]?.name || "" })} className="bg-green-600 text-white py-2 rounded-lg text-sm font-bold">I Paid</button>
               </div>
               <button onClick={() => setOpenCreditor(isOpen ? "" : c.id)} className="w-full border-t py-2 text-xs text-gray-600 flex items-center justify-center gap-1">
                 {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} View Details ({c.entries.length})
@@ -429,13 +429,13 @@ export default function DailyReportPage() {
                   {c.entries.map(en => (
                     <div key={en.id} className="bg-white border rounded p-2 flex justify-between items-start gap-2">
                       <div>
-                        <p className={`text-xs font-bold ${en.type === "PaidOut" ? "text-green-600" : "text-red-600"}`}>{en.type === "PaidOut" ? `Paid (${en.shop})` : "Payable Added"} • {new Date(en.date).toLocaleDateString("en-GB")}</p>
+                        <p className={`text-xs font-bold ${en.type === "PaidOut" ? "text-green-600" : "text-red-600"}`}>{en.type === "PaidOut" ? `Paid (${en.shop})` : "Payable Added"}{en.forShop ? ` • ${en.forShop}` : ""} • {new Date(en.date).toLocaleDateString("en-GB")}</p>
                         {en.note && <p className="text-xs text-gray-600">{en.note}</p>}
                       </div>
                       <div className="text-right shrink-0">
                         <p className={`font-bold ${en.type === "PaidOut" ? "text-green-600" : "text-red-600"}`}>{money(en.amount)}</p>
                         <div className="flex gap-1 justify-end mt-1">
-                          <button onClick={() => openModal("edit", { id: en.id, type: en.type, shop: en.shop, amount: String(en.amount ?? ""), note: en.note || "", date: toDateInput(en.date), origDate: toDateInput(en.date) })} className="p-1 text-blue-600 bg-blue-50 rounded"><Edit size={13} /></button>
+                          <button onClick={() => openModal("edit", { id: en.id, type: en.type, shop: en.shop, forShop: en.forShop || c.forShop || "", amount: String(en.amount ?? ""), note: en.note || "", date: toDateInput(en.date), origDate: toDateInput(en.date) })} className="p-1 text-blue-600 bg-blue-50 rounded"><Edit size={13} /> Edit</button>
                           <button onClick={() => deleteEntry(en)} className="p-1 text-red-600 bg-red-50 rounded"><Trash2 size={13} /></button>
                         </div>
                       </div>
@@ -479,15 +479,23 @@ export default function DailyReportPage() {
               {(modal === "debt" || modal === "pay" || modal === "edit") && (
                 <>
                   <div><label className="text-xs font-medium">তারিখ / Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
-                  {modal === "pay" && (
+                  <div>
+                    <label className="text-xs font-medium">কোন জায়গার দেনা / Which Place</label>
+                    <select className="w-full border p-2 rounded" value={form.forShop || ""} onChange={e => setForm({ ...form, forShop: e.target.value })}>
+                      <option value="">-- Select --</option>
+                      <option value="Warehouse">ওয়্যারহাউস / Warehouse</option>
+                      {shops.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
+                    </select>
+                  </div>
+                  {(modal === "pay" || (modal === "edit" && form.type === "PaidOut")) && (
                     <div>
-                      <label className="text-xs font-medium">Paid from which shop</label>
-                      <select className="w-full border p-2 rounded" value={form.shop} onChange={e => setForm({ ...form, shop: e.target.value })}>
+                      <label className="text-xs font-medium">কোন জায়গা থেকে টাকা দিলেন / Paid From</label>
+                      <select className="w-full border p-2 rounded" value={form.shop || ""} onChange={e => setForm({ ...form, shop: e.target.value })}>
+                        <option value="Warehouse">ওয়্যারহাউস / Warehouse</option>
                         {shops.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
                       </select>
                     </div>
                   )}
-                  {modal === "edit" && form.type === "PaidOut" && <p className="text-xs text-gray-500">Shop: {form.shop}</p>}
                   <div><label className="text-xs font-medium">টাকা / Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
                   <div><label className="text-xs font-medium">নোট (ইচ্ছা হলে) / Note</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
                 </>

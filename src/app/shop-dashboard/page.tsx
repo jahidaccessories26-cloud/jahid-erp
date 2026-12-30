@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { db } from "../../lib/firebase";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ShoppingCart, Users, Package, Wallet, PlusCircle } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Users, Package, Wallet, PlusCircle, Factory } from "lucide-react";
 
 // Today's date (phone local time)
 const localDate = (iso: string) => {
@@ -22,6 +22,8 @@ function ShopDashboardContent() {
   const [shopInventories, setShopInventories] = useState<any[]>([]);
   const [shopStatements, setShopStatements] = useState<any[]>([]);
   const [partyDocs, setPartyDocs] = useState<any[]>([]);
+  const [debtDocs, setDebtDocs] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
 
   useEffect(() => {
     if (!shopName) return;
@@ -44,7 +46,13 @@ function ShopDashboardContent() {
       setPartyDocs(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
     });
 
-    return () => { unsubInv(); unsubStatements(); unsubParty(); };
+    const unsubDebt = onSnapshot(query(collection(db, "shop_statements"), where("type", "in", ["Creditor", "DebtAdd", "PaidOut"])), (snapshot) => {
+      setDebtDocs(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    });
+    const unsubProducts = onSnapshot(query(collection(db, "products")), (snapshot) => {
+      setProducts(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    });
+    return () => { unsubInv(); unsubStatements(); unsubParty(); unsubDebt(); unsubProducts(); };
   }, [shopName]);
 
   const todayStr = localDate(new Date().toISOString());
@@ -79,7 +87,20 @@ function ShopDashboardContent() {
   const todayProfit = todaySales + todayPartyBill - todayCogs - todayExpense;
 
   let totalStockValue = 0;
-  shopInventories.forEach(item => { totalStockValue += (Number(item.stock) || 0) * (Number(item.costPrice) || 0); });
+  if (shopName === "Warehouse") {
+    products.forEach(pr => (pr.variations || []).forEach((v: any) => { totalStockValue += (Number(v.stock) || 0) * (Number(v.costPrice) || 0); }));
+  } else {
+    shopInventories.forEach(item => { totalStockValue += (Number(item.stock) || 0) * (Number(item.costPrice) || 0); });
+  }
+
+  // Due, two clear sides, only this place
+  const partyOwesMe = partyDocs.filter(t => t.type === "Delivery").reduce((a, t) => a + Number(t.amount || 0), 0)
+    - partyDocs.filter(t => t.type === "Payment").reduce((a, t) => a + Number(t.amount || 0), 0);
+  const creditorById: any = {};
+  debtDocs.filter(d => d.type === "Creditor").forEach(c => { creditorById[c.id] = c; });
+  const entryShop = (d: any) => d.forShop || creditorById[d.creditorId]?.forShop || (d.type === "PaidOut" ? d.shop : "Warehouse") || "Warehouse";
+  const iOweParty = debtDocs.filter(d => d.type === "DebtAdd" && entryShop(d) === shopName).reduce((a, d) => a + Number(d.amount || 0), 0)
+    - debtDocs.filter(d => d.type === "PaidOut" && d.creditorId && entryShop(d) === shopName).reduce((a, d) => a + Number(d.amount || 0), 0);
 
   return (
     <div className="max-w-2xl mx-auto pb-10 px-2 md:px-0">
@@ -91,13 +112,29 @@ function ShopDashboardContent() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-2 gap-3 mb-3">
         <button onClick={() => router.push(`/sales?shop=${shopName}`)} className="big-btn bg-brand-navy">
           <PlusCircle size={26} /> লোকাল বিক্রি যোগ করুন / Add Local Sale
         </button>
         <button onClick={() => router.push(`/buyer-statement?shop=${shopName}`)} className="big-btn" style={{ background: "#C9A227", color: "#16224A" }}>
           <PlusCircle size={26} /> পার্টি বিক্রি যোগ করুন / Add Party Sale
         </button>
+      </div>
+      <button onClick={() => router.push(`/purchase?shop=${encodeURIComponent(shopName)}`)} className="w-full bg-green-600 text-white rounded-xl py-3.5 mb-4 font-bold flex items-center justify-center gap-2">
+        <Factory size={20} /> পার্টির কাছ থেকে মাল নিন / Take Goods from Party
+      </button>
+
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="bg-green-50 border border-green-200 rounded-xl p-3">
+          <p className="text-xs text-gray-600">পার্টি আমার কাছে পাবে / Party Owes Me</p>
+          <p className="text-lg font-bold text-green-700">{money(partyOwesMe)}</p>
+          <p className="text-[11px] text-gray-500">বাকি বিক্রির টাকা ({shopName})</p>
+        </div>
+        <div className="bg-red-50 border border-red-200 rounded-xl p-3">
+          <p className="text-xs text-gray-600">আমি পার্টির কাছে দেনা / I Owe Party</p>
+          <p className="text-lg font-bold text-red-600">{money(iOweParty)}</p>
+          <button onClick={() => router.push("/daily-report")} className="text-[11px] font-bold text-brand-navy underline">টাকা পরিশোধ করুন / Pay Now</button>
+        </div>
       </div>
 
       <div className="ledger mb-3">

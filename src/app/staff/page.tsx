@@ -136,7 +136,7 @@ export default function StaffPage() {
                   {["manager", "assistant_manager", "warehouse_manager"].includes(staff.role) ? <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold">{staff.assignedShop || "N/A"}</span> : <span className="text-gray-400 text-xs">N/A</span>}
                 </td>
                 <td className="px-4 py-3 text-right flex justify-end gap-2">
-                  <button onClick={() => { setEditingStaff(staff); setEditName(staff.name || ""); setEditRole(staff.role); setEditShop(staff.assignedShop || ""); }} className="text-brand-navy bg-gray-100 p-1.5 rounded-lg"><Edit size={16}/></button>
+                  <button onClick={() => { setEditingStaff(staff); setEditName(staff.name || ""); setEditRole(staff.role); setEditShop(staff.assignedShop || ""); }} className="text-brand-navy bg-gray-100 p-1.5 rounded-lg"><Edit size={16}/> Edit</button>
                   <button onClick={() => handleDelete(staff.id)} className="text-red-500 bg-red-50 p-1.5 rounded-lg"><Trash2 size={16}/></button>
                 </td>
               </tr>

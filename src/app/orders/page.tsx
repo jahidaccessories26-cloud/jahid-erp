@@ -357,8 +357,7 @@ export default function CorporateOrdersPage() {
                     <td className="px-4 py-4 text-center font-bold text-red-600">{order.pending}</td>
                     <td className="px-4 py-4 text-right flex justify-end gap-2">
                       <button onClick={() => handleEditOrder(order)} className="text-gray-500 hover:text-brand-navy bg-gray-100 p-1.5 rounded" title="Edit Order">
-                        <Edit size={16} />
-                      </button>
+                        <Edit size={16} /> Edit</button>
                       {order.pending > 0 && (
                         <button onClick={() => openDeliveryModal(order)} className="bg-brand-navy text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-brand-navy/90 flex items-center gap-1">
                           <CheckCircle size={14} /> Deliver

@@ -285,7 +285,7 @@ export default function ShopInventoryPage() {
                   <td className="px-3 py-3 text-right font-medium text-gray-700">৳{item.itemValue.toLocaleString('en-IN')}</td>
                   <td className="px-3 py-3 text-center">
                     <div className="flex justify-center gap-1">
-                      <button onClick={() => handleEditClick(item)} className="p-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition"><Edit size={16} /></button>
+                      <button onClick={() => handleEditClick(item)} className="p-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition"><Edit size={16} /> Edit</button>
                       <button onClick={() => handleDelete(item.id, item.productName)} className="p-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition"><Trash2 size={16} /></button>
                     </div>
                   </td>

@@ -84,7 +84,7 @@ export default function CategoriesPage() {
               <tr key={cat.id} className="border-b last:border-0 hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium text-brand-navy">{cat.name}</td>
                 <td className="px-4 py-3 text-right flex justify-end gap-2">
-                  <button onClick={() => { setEditingCategory(cat); setEditName(cat.name); }} className="text-brand-navy bg-gray-100 p-1.5 rounded-lg hover:bg-gray-200"><Edit size={16}/></button>
+                  <button onClick={() => { setEditingCategory(cat); setEditName(cat.name); }} className="text-brand-navy bg-gray-100 p-1.5 rounded-lg hover:bg-gray-200"><Edit size={16}/> Edit</button>
                   <button onClick={() => handleDelete(cat.id)} className="text-red-500 bg-red-50 p-1.5 rounded-lg hover:bg-red-100"><Trash2 size={16}/></button>
                 </td>
               </tr>

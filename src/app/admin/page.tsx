@@ -119,8 +119,13 @@ export default function HomePage() {
   const creditorBalance = (c: any) =>
     debtDocs.filter(d => d.type === "DebtAdd" && d.creditorId === c.id).reduce((a, d) => a + Number(d.amount || 0), 0)
     - debtDocs.filter(d => d.type === "PaidOut" && d.creditorId === c.id).reduce((a, d) => a + Number(d.amount || 0), 0);
-  const loanByShop = (name: string) => creditors.filter(c => c.forShop === name).reduce((a, c) => a + creditorBalance(c), 0);
-  const loanNoShop = creditors.filter(c => !c.forShop).reduce((a, c) => a + creditorBalance(c), 0);
+  const creditorById: any = {};
+  creditors.forEach(c => { creditorById[c.id] = c; });
+  const entryShop = (d: any) => d.forShop || creditorById[d.creditorId]?.forShop || (d.type === "PaidOut" ? d.shop : "") || "";
+  const loanByShop = (name: string) =>
+    debtDocs.filter(d => d.type === "DebtAdd" && entryShop(d) === name).reduce((a, d) => a + Number(d.amount || 0), 0)
+    - debtDocs.filter(d => d.type === "PaidOut" && d.creditorId && entryShop(d) === name).reduce((a, d) => a + Number(d.amount || 0), 0);
+  const loanNoShop = loanByShop("");
   const sampleRunning = samples.filter(x => !["Approved", "Rejected"].includes(x.currentStatus)).length;
   const sampleByShop = (name: string) => samples.filter(x => x.shop === name && !["Approved", "Rejected"].includes(x.currentStatus)).length;
 
@@ -164,6 +169,10 @@ export default function HomePage() {
               <p className="text-xs text-gray-500">মোট স্টকের দাম / Total Stock Value</p>
               <p className="text-xl font-bold text-brand-navy"><Num value={wh?.value} /></p>
             </div>
+            <div className="bg-red-50 rounded-xl p-3 flex justify-between items-center">
+              <span className="text-sm text-gray-600">আমি পার্টির কাছে দেনা / I Owe Party</span>
+              <b className="text-red-600 text-lg">{money(loanByShop("Warehouse"))}</b>
+            </div>
             <div className="flex justify-between items-center text-sm px-1">
               <span className="text-gray-500">Items (with size/colour)</span>
               <b className="text-brand-navy">{wh ? wh.count : "…"}</b>
@@ -203,11 +212,11 @@ export default function HomePage() {
                   <b className="text-brand-navy text-lg"><Num value={st.stock} /></b>
                 </div>
                 <div className="bg-red-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-sm text-gray-600">পার্টি বাকি (এই দোকান) / Party Due</span>
+                  <span className="text-sm text-gray-600">পার্টি আমার কাছে পাবে / Party Owes Me</span>
                   <b className="text-red-600 text-lg">{money(partyDueByShop(shop.name))}</b>
                 </div>
                 <div className="bg-orange-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-sm text-gray-600">লোন / দেনা (এই দোকান) / Loan</span>
+                  <span className="text-sm text-gray-600">আমি পার্টির কাছে দেনা / I Owe Party</span>
                   <b className="text-orange-700 text-lg">{money(loanByShop(shop.name))}</b>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
@@ -233,7 +242,7 @@ export default function HomePage() {
         <button onClick={() => router.push("/samples")} className="bg-white border border-brand-navy text-brand-navy rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Box size={20} /> স্যাম্পল ({sampleRunning})</button>
         <button onClick={() => router.push("/warehouse")} className="bg-white border border-[#C9A227] text-brand-navy rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Package size={20} /> মাল পাঠান</button>
         <button onClick={() => router.push("/daily-report")} className="bg-brand-navy text-white rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Wallet size={20} /> দৈনিক হিসাব</button>
-        <button onClick={() => router.push("/purchase")} className="bg-emerald-700 text-white rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Factory size={20} /> মাল কেনা</button>
+        <button onClick={() => router.push("/purchase")} className="bg-emerald-700 text-white rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Factory size={20} /> পার্টি থেকে মাল</button>
       </div>
     </div>
   );

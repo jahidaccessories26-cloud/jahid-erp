@@ -387,7 +387,7 @@ function BuyerStatementContent() {
       <div className="text-right shrink-0">
         <p className={`font-bold ${t.type === 'Payment' ? 'text-green-600' : 'text-blue-600'}`}>৳{t.amount}</p>
         <div className="flex gap-1 justify-end mt-1">
-          <button onClick={() => openEditTx(t, order)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14} /></button>
+          <button onClick={() => openEditTx(t, order)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14} /> Edit</button>
           <button onClick={() => handleDeleteTx(t)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={14} /></button>
         </div>
       </div>
@@ -449,7 +449,7 @@ function BuyerStatementContent() {
                   <p className="text-sm text-gray-600">Style: {order.styleNo || "-"}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => { setOrderForm({ id: order.id, orderNo: order.orderNo, styleNo: order.styleNo || "" }); setShowOrderModal(true); }} className="p-2 text-blue-600 bg-blue-50 rounded-lg"><Edit size={16} /></button>
+                  <button onClick={() => { setOrderForm({ id: order.id, orderNo: order.orderNo, styleNo: order.styleNo || "" }); setShowOrderModal(true); }} className="p-2 text-blue-600 bg-blue-50 rounded-lg"><Edit size={16} /> Edit</button>
                   <button onClick={() => handleDeleteOrderCard(order)} className="p-2 text-red-600 bg-red-50 rounded-lg"><Trash2 size={16} /></button>
                 </div>
               </div>
@@ -619,7 +619,7 @@ function BuyerStatementContent() {
               <p className="text-xs text-gray-500 flex items-center gap-1 mt-1"><Building size={12} /> {buyer.name}</p>
             </div>
             <div className="flex gap-2">
-              <button onClick={(e) => { e.stopPropagation(); setBuyerFormData(buyer); setShowBuyerModal(true); }} className="p-2 bg-blue-50 text-blue-600 rounded-lg"><Edit size={16} /></button>
+              <button onClick={(e) => { e.stopPropagation(); setBuyerFormData(buyer); setShowBuyerModal(true); }} className="p-2 bg-blue-50 text-blue-600 rounded-lg"><Edit size={16} /> Edit</button>
               <button onClick={(e) => { e.stopPropagation(); handleDeleteBuyer(buyer); }} className="p-2 bg-red-50 text-red-600 rounded-lg"><Trash2 size={16} /></button>
             </div>
           </div>

@@ -90,7 +90,7 @@ export default function PurchasePage() {
       onSnapshot(query(collection(db, "shops")), s => setShops(s.docs.map(d => ({ id: d.id, ...d.data() })))),
       onSnapshot(query(collection(db, "products")), s => setProducts(s.docs.map(d => ({ id: d.id, ...d.data() })))),
       onSnapshot(query(collection(db, "categories")), s => setDbCategories(s.docs.map(d => ({ id: d.id, ...d.data() })))),
-      onSnapshot(query(collection(db, "shop_statements"), where("type", "in", ["Creditor", "PurchaseOrder", "PurchaseReceipt"])), s => setDocs(s.docs.map(d => ({ id: d.id, ...d.data() })))),
+      onSnapshot(query(collection(db, "shop_statements"), where("type", "in", ["Creditor", "PurchaseOrder", "PurchaseReceipt", "DebtAdd", "PaidOut"])), s => setDocs(s.docs.map(d => ({ id: d.id, ...d.data() })))),
     ];
     return () => subs.forEach(u => u());
   }, [role]);
@@ -106,6 +106,13 @@ export default function PurchasePage() {
   const allCategories = Array.from(new Set([...dbCategories.map(c => c.name), ...products.map(p => p.category)])).filter(Boolean);
   const productNames = Array.from(new Set(products.map(p => p.name))).filter(Boolean);
   const payShops = ["Warehouse", ...shops.map(s => s.name)];
+  // Payable (আমি পার্টির কাছে দেনা) per place: entry shop first, old entries fall back to creditor shop
+  const creditorById: any = {};
+  creditors.forEach(c => { creditorById[c.id] = c; });
+  const entryShop = (d: any) => d.forShop || creditorById[d.creditorId]?.forShop || (d.type === "PaidOut" ? d.shop : "Warehouse") || "Warehouse";
+  const payableByPlace = (place: string) =>
+    docs.filter(d => d.type === "DebtAdd" && entryShop(d) === place).reduce((a, d) => a + Number(d.amount || 0), 0)
+    - docs.filter(d => d.type === "PaidOut" && d.creditorId && entryShop(d) === place).reduce((a, d) => a + Number(d.amount || 0), 0);
 
   const orderInfo = (po: any) => {
     const got: any = {};
@@ -123,7 +130,8 @@ export default function PurchasePage() {
   };
 
   // ---------- ----------
-  const baseForm = () => ({ id: "", purchaseId: "", creditorId: "", newName: "", date: todayStr(), origDate: "", origIso: "", expectedDate: "", items: [emptyItem()], paid: "", payShop: "Warehouse", note: "", advanceId: "" });
+  const queryShop = () => { try { return new URLSearchParams(window.location.search).get("shop") || ""; } catch (e) { return ""; } };
+  const baseForm = () => { const qs = queryShop(); const dest = payShops.includes(qs) ? qs : "Warehouse"; return { id: "", purchaseId: "", creditorId: "", newName: "", date: todayStr(), origDate: "", origIso: "", expectedDate: "", items: [emptyItem()], paid: "", payShop: dest, destShop: dest, note: "", advanceId: "" }; };
   const openLocal = () => { setForm(baseForm()); setModal("local"); };
   const openOrder = () => { setForm(baseForm()); setModal("order"); };
   const openReceive = (po: any) => {
@@ -132,7 +140,7 @@ export default function PurchasePage() {
     setModal("receive");
   };
   const openEditReceipt = (r: any) => {
-    setForm({ ...baseForm(), id: r.id, purchaseId: r.purchaseId || "", creditorId: r.creditorId, date: toDateInput(r.date), origDate: toDateInput(r.date), origIso: r.date, items: (r.items || []).map((i: any) => ({ name: i.name, category: i.category, size: i.size, color: i.color, qty: String(i.qty), costPrice: String(i.costPrice ?? "") })), paid: r.paid ? String(r.paid) : "", payShop: r.payShop || "Warehouse", note: r.note || "" });
+    setForm({ ...baseForm(), id: r.id, purchaseId: r.purchaseId || "", creditorId: r.creditorId, date: toDateInput(r.date), origDate: toDateInput(r.date), origIso: r.date, items: (r.items || []).map((i: any) => ({ name: i.name, category: i.category, size: i.size, color: i.color, qty: String(i.qty), costPrice: String(i.costPrice ?? "") })), paid: r.paid ? String(r.paid) : "", payShop: r.payShop || "Warehouse", destShop: r.destShop || "Warehouse", note: r.note || "" });
     setModal("editReceipt");
   };
   const openEditOrder = (po: any) => {
@@ -200,7 +208,30 @@ export default function PurchasePage() {
           old = s.data();
         }
         const work: any = {};
-        if (old) await reverseItems(tx, work, old.items);
+        const invWork: any = {};
+        const loadInv = async (shop: string, productId: string, size: string, color: string) => {
+          const id = `${shop}_${productId}_${size}_${color}`.replace(/\s+/g, "_");
+          if (invWork[id]) return invWork[id];
+          const ref = doc(db, "shop_inventories", id);
+          const snap = await tx.get(ref);
+          invWork[id] = { ref, changed: false, isNew: !snap.exists(), data: snap.exists() ? { ...snap.data() } : { shop, stock: 0 } };
+          return invWork[id];
+        };
+        const dest = form.destShop || "Warehouse";
+        const oldDest = old?.destShop || "Warehouse";
+        // Reverse old entry from wherever the goods went
+        if (old) {
+          if (oldDest === "Warehouse") {
+            await reverseItems(tx, work, old.items);
+          } else {
+            for (const it of old.items || []) {
+              if (!it.productId) continue;
+              const w = await loadInv(oldDest, it.productId, it.size, it.color);
+              w.data = { ...w.data, shop: oldDest, productName: it.name, category: it.category, size: it.size, color: it.color, stock: round3(Number(w.data.stock || 0) - Number(it.qty || 0)) };
+              w.changed = true;
+            }
+          }
+        }
 
         const newProds: any = {};
         const finalItems: any[] = [];
@@ -222,14 +253,28 @@ export default function PurchasePage() {
           }
           let v = w.data.variations.find((x: any) => x.size === it.size && x.color === it.color);
           if (!v) { v = { size: it.size, color: it.color, stock: 0, costPrice: 0 }; w.data.variations.push(v); }
-          v.stock = round3(Number(v.stock || 0) + it.qty);
           if (it.costPrice > 0) v.costPrice = it.costPrice;
           w.changed = true;
+          if (dest === "Warehouse") {
+            v.stock = round3(Number(v.stock || 0) + it.qty);
+          } else {
+            const iw = await loadInv(dest, id, it.size, it.color);
+            iw.data = { ...iw.data, shop: dest, productName: it.name, category: it.category, size: it.size, color: it.color, stock: round3(Number(iw.data.stock || 0) + it.qty), costPrice: it.costPrice > 0 ? it.costPrice : Number(iw.data.costPrice || 0) };
+            iw.changed = true;
+          }
           finalItems.push({ ...it, productId: id });
         }
         checkNoNegative(work);
+        for (const k of Object.keys(invWork)) {
+          const w = invWork[k];
+          if (w.changed && Number(w.data.stock || 0) < -0.0001) throw new Error(`${w.data.productName} (${w.data.size}/${w.data.color}): shop stock is less than this, some goods are already sold. This cannot be done.`);
+        }
 
-        // . 
+        for (const k of Object.keys(invWork)) {
+          const w = invWork[k];
+          if (!w.changed) continue;
+          if (w.isNew) tx.set(w.ref, w.data); else tx.update(w.ref, { stock: w.data.stock, costPrice: w.data.costPrice, productName: w.data.productName, category: w.data.category, size: w.data.size, color: w.data.color, shop: w.data.shop });
+        }
         for (const k of Object.keys(work)) {
           const w = work[k];
           if (!w.changed) continue;
@@ -239,19 +284,19 @@ export default function PurchasePage() {
         let creditorId = sup.id;
         if (!creditorId) {
           const cref = doc(collection(db, "shop_statements"));
-          tx.set(cref, { shop: COMPANY, type: "Creditor", name: sup.name, kind: "Supplier", amount: 0, date: new Date().toISOString() });
+          tx.set(cref, { shop: COMPANY, type: "Creditor", name: sup.name, kind: "Supplier", forShop: dest, amount: 0, date: new Date().toISOString() });
           creditorId = cref.id;
         }
         const dateIso = (isEdit && form.date === form.origDate) ? old.date : dateToIso(form.date);
 
         const debtRef = old?.debtAddId ? doc(db, "shop_statements", old.debtAddId) : doc(collection(db, "shop_statements"));
-        tx.set(debtRef, { shop: COMPANY, type: "DebtAdd", creditorId, amount: total, note: `Purchase (${(old?.source || source) === "Factory" ? "Factory" : "Local"})`, date: dateIso, purchaseId: receiptRef.id });
+        tx.set(debtRef, { shop: COMPANY, type: "DebtAdd", creditorId, forShop: dest, amount: total, note: `Purchase (${(old?.source || source) === "Factory" ? "Factory" : "Local"})`, date: dateIso, purchaseId: receiptRef.id });
 
         let paidOutId = old?.paidOutId || "";
         if (paid > 0) {
           const pref = paidOutId ? doc(db, "shop_statements", paidOutId) : doc(collection(db, "shop_statements"));
           paidOutId = pref.id;
-          tx.set(pref, { shop: form.payShop, type: "PaidOut", category: "", title: sup.name, note: "Purchase payment", amount: paid, creditorId, purchaseId: receiptRef.id, date: dateIso });
+          tx.set(pref, { shop: form.payShop, type: "PaidOut", category: "", title: sup.name, note: "Purchase payment", amount: paid, creditorId, forShop: dest, purchaseId: receiptRef.id, date: dateIso });
         } else if (paidOutId) {
           tx.delete(doc(db, "shop_statements", paidOutId));
           paidOutId = "";
@@ -259,11 +304,11 @@ export default function PurchasePage() {
 
         tx.set(receiptRef, {
           shop: COMPANY, type: "PurchaseReceipt", source: old?.source || source, purchaseId: form.purchaseId || old?.purchaseId || "",
-          creditorId, supplierName: sup.name, date: dateIso, items: finalItems, total, paid, payShop: form.payShop,
+          creditorId, supplierName: sup.name, date: dateIso, items: finalItems, total, paid, payShop: form.payShop, destShop: dest,
           debtAddId: debtRef.id, paidOutId, note: (form.note || "").trim()
         });
       });
-      setModal(""); alert("Saved! Warehouse stock and supplier payable updated.");
+      setModal(""); alert(`Saved! Goods added to ${dest} stock. Due to party: ${money(total - paid)}`);
     } catch (error: any) {
       console.error(error);
       alert(error?.message || "Something went wrong!");
@@ -272,7 +317,7 @@ export default function PurchasePage() {
   };
 
   const deleteReceipt = async (r: any) => {
-    if (!window.confirm("If you delete this purchase, warehouse stock will go down and it will be removed from supplier payable. Are you sure?")) return;
+    if (!window.confirm("If you delete this purchase, stock will go down and it will be removed from party payable. Are you sure?")) return;
     try {
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "shop_statements", r.id);
@@ -280,11 +325,24 @@ export default function PurchasePage() {
         if (!s.exists()) throw new Error("Entry already deleted!");
         const old: any = s.data();
         const work: any = {};
-        await reverseItems(tx, work, old.items);
-        checkNoNegative(work);
-        for (const k of Object.keys(work)) {
-          const w = work[k];
-          if (w.changed) tx.update(w.ref, { variations: w.data.variations });
+        const oldDest = old.destShop || "Warehouse";
+        if (oldDest === "Warehouse") {
+          await reverseItems(tx, work, old.items);
+          checkNoNegative(work);
+          for (const k of Object.keys(work)) {
+            const w = work[k];
+            if (w.changed) tx.update(w.ref, { variations: w.data.variations });
+          }
+        } else {
+          for (const it of old.items || []) {
+            if (!it.productId) continue;
+            const id = `${oldDest}_${it.productId}_${it.size}_${it.color}`.replace(/\s+/g, "_");
+            const ref = doc(db, "shop_inventories", id);
+            const snap = await tx.get(ref);
+            const cur = snap.exists() ? Number(snap.data().stock || 0) : 0;
+            if (cur < Number(it.qty || 0)) throw new Error(`${it.name}: shop stock is less, some goods are already sold. Cannot delete.`);
+            tx.update(ref, { stock: round3(cur - Number(it.qty || 0)) });
+          }
         }
         if (old.debtAddId) tx.delete(doc(db, "shop_statements", old.debtAddId));
         if (old.paidOutId) tx.delete(doc(db, "shop_statements", old.paidOutId));
@@ -365,21 +423,33 @@ export default function PurchasePage() {
 
   const formTotal = sumTotal(form.items || []);
   const isOrderForm = modal === "order" || modal === "editOrder";
-  const titles: any = { local: "Local Purchase (goods received)", order: "New Factory Order", receive: "Goods Received", editReceipt: "Edit Purchase", editOrder: "Edit Order" };
+  const titles: any = { local: "পার্টির কাছ থেকে মাল নিন / Take from Party", order: "New Factory Order", receive: "Goods Received", editReceipt: "Edit Purchase", editOrder: "Edit Order" };
 
   return (
     <div className="max-w-5xl mx-auto pb-10 px-2 md:px-0">
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.push("/")} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">মাল কেনা / Purchase</h2>
-          <p className="text-xs text-gray-500">Purchased goods will go to warehouse, then send to shop</p>
+          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">পার্টির কাছ থেকে মাল নিন / Purchase</h2>
+          <p className="text-xs text-gray-500">মাল কোন জায়গায় ঢুকবে বেছে নিন — ওয়্যারহাউস, মিরপুর বা সদরঘাট। বাকি টাকা ওই জায়গার দেনা হিসেবে থাকবে।</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mb-5">
-        <button onClick={openLocal} className="bg-green-600 text-white py-4 rounded-xl font-bold text-sm flex flex-col items-center gap-1"><ShoppingCart size={22} /> Bought Locally<span className="text-[10px] font-normal text-white/80">Goods in hand</span></button>
-        <button onClick={openOrder} className="bg-blue-600 text-white py-4 rounded-xl font-bold text-sm flex flex-col items-center gap-1"><Factory size={22} /> Ordered from Factory<span className="text-[10px] font-normal text-white/80">Goods will come later</span></button>
+      <div className="grid grid-cols-1 gap-2 mb-3">
+        <button onClick={openLocal} className="bg-green-600 text-white py-4 rounded-xl font-bold text-base flex items-center justify-center gap-2"><ShoppingCart size={22} /> পার্টির কাছ থেকে মাল নিন / Take Goods from Party</button>
+        <button onClick={openOrder} className="bg-blue-600 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"><Factory size={20} /> ফ্যাক্টরিতে অর্ডার / Factory Order (মাল পরে আসবে)</button>
+      </div>
+      <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-5">
+        <p className="font-bold text-red-700 text-sm mb-2">আমি পার্টির কাছে দেনা / I Owe to Party (জায়গা অনুযায়ী আলাদা)</p>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {payShops.map(place => (
+            <div key={place} className="bg-white rounded-lg py-2 px-1">
+              <p className="text-[11px] text-gray-500 truncate">{place === "Warehouse" ? "ওয়্যারহাউস" : place}</p>
+              <p className="font-bold text-red-600 text-sm">{money(payableByPlace(place))}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-[11px] text-gray-500 mt-2">টাকা পরিশোধ করতে দৈনিক হিসাব / Daily Report-এ গিয়ে “I Paid” চাপুন।</p>
       </div>
 
       {/* */}
@@ -397,7 +467,7 @@ export default function PurchasePage() {
                   {po.advance > 0 && <p className="text-xs text-green-700">Advance paid: {money(po.advance)}</p>}
                 </div>
                 <div className="flex gap-1">
-                  <button onClick={() => openEditOrder(po)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14} /></button>
+                  <button onClick={() => openEditOrder(po)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14} /> Edit</button>
                   <button onClick={() => deleteOrder(po)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={14} /></button>
                 </div>
               </div>
@@ -427,10 +497,10 @@ export default function PurchasePage() {
             <div className="flex justify-between items-start">
               <div>
                 <p className="font-bold text-brand-navy">{r.supplierName} <span className={`text-[10px] px-1.5 py-0.5 rounded ml-1 ${r.source === "Factory" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}>{r.source === "Factory" ? "Factory" : "Local"}</span></p>
-                <p className="text-xs text-gray-500">{new Date(r.date).toLocaleDateString("en-GB")}</p>
+                <p className="text-xs text-gray-500">{new Date(r.date).toLocaleDateString("en-GB")} • মাল ঢুকেছে: <b>{r.destShop || "Warehouse"}</b></p>
               </div>
               <div className="flex gap-1">
-                <button onClick={() => openEditReceipt(r)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14} /></button>
+                <button onClick={() => openEditReceipt(r)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14} /> Edit</button>
                 <button onClick={() => deleteReceipt(r)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={14} /></button>
               </div>
             </div>
@@ -464,6 +534,7 @@ export default function PurchasePage() {
                   <p className="text-[11px] text-gray-500">{new Date(po.date).toLocaleDateString("en-GB")} • {po.status === "Closed" ? "Closed" : "Fully received"}</p>
                 </div>
                 <div className="flex gap-1">
+                  <button onClick={() => openEditOrder(po)} className="px-2 py-1 text-xs text-blue-600 bg-blue-50 rounded flex items-center gap-1"><Edit size={13} /> Edit</button>
                   {po.status === "Closed" && <button onClick={() => toggleClose(po)} className="px-2 py-1 text-xs border rounded">Reopen</button>}
                   <button onClick={() => deleteOrder(po)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={14} /></button>
                 </div>
@@ -483,7 +554,7 @@ export default function PurchasePage() {
             {modal === "editReceipt" && <p className="text-xs bg-yellow-100 text-yellow-800 p-2 rounded mb-3">Editing will reverse old stock and payable, then apply new calculation.</p>}
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <label className="text-xs font-medium">{isOrderForm ? "Factory Name" : "Bought from whom"}</label>
+                <label className="text-xs font-medium">{isOrderForm ? "ফ্যাক্টরির নাম / Factory Name" : "কার কাছ থেকে মাল নিলেন / Party Name"}</label>
                 <select className="w-full border p-2 rounded" value={form.creditorId} onChange={e => setForm({ ...form, creditorId: e.target.value })}>
                   <option value="">-- Select --</option>
                   {creditors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -492,6 +563,17 @@ export default function PurchasePage() {
                 {form.creditorId === "__new" && <input className="w-full border p-2 rounded mt-2" placeholder="New name" value={form.newName} onChange={e => setForm({ ...form, newName: e.target.value })} />}
               </div>
 
+              {!isOrderForm && (
+                <div>
+                  <label className="text-xs font-medium">মাল কোথায় ঢুকবে / Goods Go To</label>
+                  <div className="grid grid-cols-3 gap-2 mt-1">
+                    {payShops.map(place => (
+                      <button type="button" key={place} onClick={() => setForm({ ...form, destShop: place, payShop: place })}
+                        className={`py-2.5 rounded-lg text-sm font-bold border ${form.destShop === place ? "bg-brand-navy text-white border-brand-navy" : "bg-white text-brand-navy border-gray-300"}`}>{place === "Warehouse" ? "ওয়্যারহাউস" : place}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <div><label className="text-xs font-medium">{isOrderForm ? "Order Date" : "Date"}</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
                 {isOrderForm && <div><label className="text-xs font-medium">Expected date</label><input type="date" className="w-full border p-2 rounded" value={form.expectedDate} onChange={e => setForm({ ...form, expectedDate: e.target.value })} /></div>}
@@ -538,13 +620,13 @@ export default function PurchasePage() {
                   </select>
                 </div>
               </div>
-              {!isOrderForm && <p className="text-xs text-red-600">Due will remain (supplier payable): {money(formTotal - Number(form.paid || 0))}</p>}
+              {!isOrderForm && <p className="text-xs text-red-600">বাকি থাকবে ({form.destShop || "Warehouse"}-এর দেনা): {money(formTotal - Number(form.paid || 0))}</p>}
 
               <div><label className="text-xs font-medium">নোট (ইচ্ছা হলে) / Note</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setModal("")} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
-                <button type="submit" disabled={busy} className="px-4 py-2 bg-brand-navy text-white rounded disabled:opacity-50">{busy ? "Saving..." : isOrderForm ? "Save Order" : "Add Goods to Stock"}</button>
+                <button type="submit" disabled={busy} className="px-4 py-2 bg-brand-navy text-white rounded disabled:opacity-50">{busy ? "Saving..." : isOrderForm ? "Save Order" : "মাল স্টকে যোগ করুন / Add to Stock"}</button>
               </div>
             </form>
           </div>
