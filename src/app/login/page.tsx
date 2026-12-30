@@ -16,7 +16,7 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/admin");
     } catch (err: any) {
-      setError("লগইন ব্যর্থ! ইমেইল বা পাসওয়ার্ড ভুল।");
+      setError("Login failed! Wrong email or password.");
     }
   };
 

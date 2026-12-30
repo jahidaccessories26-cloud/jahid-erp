@@ -6,7 +6,7 @@ import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
 import { collection, doc, setDoc, onSnapshot, updateDoc, deleteDoc } from "firebase/firestore";
 import { UserPlus, Edit, Trash2, X } from "lucide-react";
 
-// রোলের লিস্ট
+// 
 const ROLES = [
   { value: "admin", label: "Admin (Owner)" },
   { value: "manager", label: "Manager (Shop)" },
@@ -46,7 +46,7 @@ export default function StaffPage() {
     return () => { unsubUsers(); unsubShops(); };
   }, [assignedShop]);
 
-  // নতুন স্টাফ তৈরি
+  // 
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage("Loading...");
@@ -71,7 +71,7 @@ export default function StaffPage() {
     } catch (error: any) { setMessage(`Error: ${error.message}`); }
   };
 
-  // এডিট
+  // 
   const handleUpdateRole = async () => {
     if (!editingStaff) return;
     try {
@@ -81,11 +81,11 @@ export default function StaffPage() {
         assignedShop: ["manager", "assistant_manager", "warehouse_manager"].includes(editRole) ? editShop : "All"
       });
       setEditingStaff(null);
-    } catch (error) { alert("আপডেট করতে সমস্যা হয়েছে!"); }
+    } catch (error) { alert("Failed to update staff!"); }
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm("আপনি কি নিশ্চিত এই স্টাফকে ডিলিট করতে চান?")) {
+    if (window.confirm("Are you sure you want to delete this staff member?")) {
       await deleteDoc(doc(db, "users", id));
     }
   };

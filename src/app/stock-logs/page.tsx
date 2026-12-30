@@ -7,16 +7,16 @@ import { History, ArrowDownRight, ArrowUpRight, Store, Building2 } from "lucide-
 export default function StockLogsPage() {
   const [logs, setLogs] = useState<any[]>([]);
   const [shops, setShops] = useState<any[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState("All"); // 'All', 'Warehouse', বা দোকানের নাম
+  const [selectedLocation, setSelectedLocation] = useState("All"); // 'All', 'Warehouse', 
 
   useEffect(() => {
-    // লগ ডেটা আনা
+    // 
     const qLogs = query(collection(db, "stock_logs"), orderBy("createdAt", "desc"));
     const unsubLogs = onSnapshot(qLogs, (snapshot) => {
       setLogs(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
     });
 
-    // দোকানের লিস্ট আনা (ট্যাব তৈরি করার জন্য)
+    // ( )
     const qShops = query(collection(db, "shops"));
     const unsubShops = onSnapshot(qShops, (snapshot) => {
       setShops(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
@@ -25,11 +25,11 @@ export default function StockLogsPage() {
     return () => { unsubLogs(); unsubShops(); };
   }, []);
 
-  // লোকেশন অনুযায়ী ডেটা ফিল্টার
+  // 
   const filteredLogs = logs.filter(log => {
     if (selectedLocation === "All") return true;
-    if (selectedLocation === "Warehouse") return log.shop === "Warehouse" || !log.shop; // ওয়্যারহাউসের লগ
-    return log.shop === selectedLocation; // নির্দিষ্ট দোকানের লগ
+    if (selectedLocation === "Warehouse") return log.shop === "Warehouse" || !log.shop; // 
+    return log.shop === selectedLocation; // 
   });
 
   return (
@@ -38,7 +38,7 @@ export default function StockLogsPage() {
         <History size={24} /> Stock History
       </h2>
 
-      {/* লোকেশন ট্যাব */}
+      {/* */}
       <div className="flex overflow-x-auto gap-2 mb-4 pb-2">
         <button 
           onClick={() => setSelectedLocation("All")}
@@ -73,13 +73,13 @@ export default function StockLogsPage() {
                 <th className="px-4 py-3 font-semibold">Date & Time</th>
                 <th className="px-4 py-3 font-semibold">Type</th>
                 <th className="px-4 py-3 font-semibold">Product Details</th>
-                <th className="px-4 py-3 font-semibold text-right">Qty</th>
+                <th className="px-4 py-3 font-semibold text-right">Quantity</th>
               </tr>
             </thead>
             <tbody>
               {filteredLogs.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="text-center py-8 text-gray-500">এই লোকেশনে কোনো হিস্ট্রি পাওয়া যায়নি।</td>
+                  <td colSpan={4} className="text-center py-8 text-gray-500">No history found for this location.</td>
                 </tr>
               )}
               {filteredLogs.map((log) => {

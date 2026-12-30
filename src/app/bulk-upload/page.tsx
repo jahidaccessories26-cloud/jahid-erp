@@ -57,7 +57,7 @@ export default function BulkUploadPage() {
   };
 
   const handleProcess = async () => {
-    if (!rawData.trim() || !selectedShop) { setMessage("Error: ডেটা পেস্ট করুন এবং দোকান সিলেক্ট করুন!"); return; }
+    if (!rawData.trim() || !selectedShop) { setMessage("Error: Paste data and select a shop!"); return; }
     setLoading(true);
     setMessage("");
 
@@ -65,7 +65,7 @@ export default function BulkUploadPage() {
     let count = 0;
 
     try {
-      // ✅ ১. একবারেই সব ডেটা লোড করা হচ্ছে (রিড বাঁচানোর জন্য)
+      // ✅ . ( )
       const shopInvSnapshot = await getDocs(query(collection(db, "shop_inventories")));
       const existingShopItems: any[] = shopInvSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
@@ -107,7 +107,7 @@ export default function BulkUploadPage() {
 
         const shopInvId = `${selectedShop}_${productName}_${size}_${color}`.replace(/\s+/g, '_').replace(/\//g, '-');
         
-        // ✅ ২. মেমরি থেকে চেক করা হচ্ছে, ডেটাবেস থেকে নয়
+        // ✅ . , 
         const existingShopItem = existingShopItems.find(item => item.id === shopInvId);
 
         if (existingShopItem) {
@@ -118,7 +118,7 @@ export default function BulkUploadPage() {
             mainCategory: mainCategory, subCategory: subCategory,
             size: size || "Unknown", color: color, stock: qty, costPrice: rate
           });
-          // নতুন অ্যাড হলেও মেমরিতে পুশ করে দিচ্ছি, যাতে পরের লাইনে কাজে লাগে
+          // , 
           existingShopItems.push({ id: shopInvId, shop: selectedShop, productName, subCategory, size: size || "Unknown", color });
         }
 
@@ -140,15 +140,15 @@ export default function BulkUploadPage() {
               variations: [{ size: size || "Unknown", color, stock: qty, costPrice: rate }],
               createdAt: new Date().toISOString()
            });
-           // মেমরিতে পুশ করা হচ্ছে
+           // 
            existingProducts.push({ id: newProd.id, name: productName, subCategory, variations: [{ size: size || "Unknown", color, stock: qty, costPrice: rate }] });
         }
         count++;
       }
-      setMessage(`Success: ${count} টি আইটেম ${selectedShop}-এ সফলভাবে আপলোড হয়েছে!`);
+      setMessage(`Success: ${count} items uploaded to ${selectedShop} successfully!`);
     } catch (error) {
       console.error(error);
-      setMessage("Error: আপলোড করতে সমস্যা হয়েছে। ডেটা ফরম্যাট চেক করুন।");
+      setMessage("Error: Upload failed. Check data format.");
     }
     
     setLoading(false);
@@ -162,7 +162,7 @@ export default function BulkUploadPage() {
       <div className="bg-white p-4 rounded-xl shadow-md border-t-4 border-brand-navy mb-4">
         
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Select Shop (দোকান সিলেক্ট করুন)</label>
+          <label className="block text-sm font-medium mb-1">Select Shop</label>
           <select 
             className="w-full border p-2 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-brand-navy"
             value={selectedShop}
@@ -173,11 +173,11 @@ export default function BulkUploadPage() {
         </div>
 
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Paste Excel Data (Name, Qty, Rate)</label>
+          <label className="block text-sm font-medium mb-1">Paste Excel Data (Name, Quantity, Cost Price)</label>
           <textarea 
             rows={10} 
             className="w-full border p-2 rounded-lg text-sm font-mono" 
-            placeholder="সব ডেটা একসাথে পেস্ট করুন..." 
+            placeholder="Paste all data together..." 
             value={rawData}
             onChange={(e) => setRawData(e.target.value)}
           ></textarea>

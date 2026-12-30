@@ -11,7 +11,7 @@ export default function POSPage() {
   const [selectedShop, setSelectedShop] = useState("");
   const [inventory, setInventory] = useState<any[]>([]);
   const [userRole, setUserRole] = useState("");
-  const [userShop, setUserShop] = useState(""); // ম্যানেজারের নিজের দোকান
+  const [userShop, setUserShop] = useState(""); // 
   
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [quantity, setQuantity] = useState<number>(1);
@@ -25,7 +25,7 @@ export default function POSPage() {
   const [lastReceipt, setLastReceipt] = useState<any>(null);
   const [showPreview, setShowPreview] = useState(false);
 
-  // ইউজারের রোল ও দোকান চেক করা
+  // 
   useEffect(() => {
     const unsubAuth = auth.onAuthStateChanged(async (user) => {
       if (user && user.email) {
@@ -33,7 +33,7 @@ export default function POSPage() {
         if (docSnap.exists()) {
           setUserRole(docSnap.data().role);
           setUserShop(docSnap.data().assignedShop || "");
-          // যদি ম্যানেজার হয়, তবে তার দোকান অটো সিলেক্ট হবে
+          // , 
           if (docSnap.data().role === "manager") {
             setSelectedShop(docSnap.data().assignedShop);
           }
@@ -49,7 +49,7 @@ export default function POSPage() {
       const data: any[] = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       setShops(data);
       if (data.length > 0 && !selectedShop && userRole === "admin") {
-        setSelectedShop(data[0].name); // অ্যাডমিন হলে প্রথম দোকান ডিফল্ট
+        setSelectedShop(data[0].name); // 
       }
     });
     return () => unsubShops();
@@ -76,10 +76,10 @@ export default function POSPage() {
     e.preventDefault();
     setMessage("");
     if (!selectedItem || quantity <= 0 || sellPrice <= 0 || !customerName || !customerPhone) {
-      setMessage("Error: সব তথ্য সঠিকভাবে পূরণ করুন।"); return;
+      setMessage("Error: Please fill in all details correctly."); return;
     }
     if (quantity > selectedItem.stock) {
-      setMessage(`Error: এই প্রোডাক্টের স্টক মাত্র ${selectedItem.stock} পিস!`); return;
+      setMessage(`Error: Stock for this product is only ${selectedItem.stock} pcs!`); return;
     }
 
     try {
@@ -104,19 +104,19 @@ export default function POSPage() {
       
       setSelectedItem(null); setQuantity(1); setSellPrice(0);
       setCustomerName(""); setCustomerPhone(""); setCustomerAddress("");
-    } catch (error) { setMessage("Error: বিক্রি করতে সমস্যা হয়েছে!"); }
+    } catch (error) { setMessage("Error: Something went wrong while selling!"); }
   };
 
-  // বাকি PDF, WhatsApp এবং রিটার্ন কোড আগের মতোই থাকবে...
-  // (কোড ছোট রাখার জন্য এখানে PDF এবং রিটার্ন JSX অংশ বাদ দেওয়া হলো, 
-  // আপনি আপনার আগের POS ফাইলের PDF এবং JSX অংশটা হুবহু এখানে বসিয়ে নিন)
+  // PDF, WhatsApp ...
+  // ( PDF JSX , 
+  // POS PDF JSX )
   
   return (
     <div className="max-w-5xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <h2 className="text-3xl font-bold text-brand-navy flex items-center gap-2"><ShoppingCart size={28} /> POS (Sales)</h2>
         
-        {/* শুধু অ্যাডমিন দোকান চেঞ্জ করতে পারবে */}
+        {/* */}
         {userRole === "admin" ? (
           <div className="flex items-center gap-2 bg-white border p-2 rounded-lg shadow-sm">
             <Store size={20} className="text-brand-navy" />
@@ -131,9 +131,9 @@ export default function POSPage() {
         )}
       </div>
 
-      {/* বাকি ফর্ম এবং UI আগের মতোই থাকবে */}
+      {/* UI */}
       <div className="bg-white p-6 rounded-xl shadow-md border-t-4 border-brand-navy">
-        <p className="text-center text-gray-500 py-10">POS ফর্ম এবং ইনভয়েস প্রিভিউ (আপনার আগের কোড থেকে বসিয়ে নিন)</p>
+        <p className="text-center text-gray-500 py-10">POS Form and Invoice Preview (paste from your old code)</p>
       </div>
     </div>
   );

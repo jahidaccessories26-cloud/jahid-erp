@@ -6,7 +6,7 @@ import { collection, onSnapshot, query, where, doc, getDoc, runTransaction, writ
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ShoppingCart, Factory, Edit, Trash2, ChevronDown, ChevronUp, PlusCircle } from "lucide-react";
 
-// কেনা ও অর্ডারের এন্ট্রি এই নামে জমা থাকে (কোনো দোকানের নয়)
+// ( )
 const COMPANY = "__company";
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 const money = (n: any) => "৳" + (Math.round(Number(n || 0) * 100) / 100).toLocaleString("en-IN");
@@ -24,7 +24,7 @@ const emptyItem = () => ({ name: "", category: "", size: "", color: "", qty: "",
 const keyOf = (i: any) => [i.name, i.category, i.size, i.color].map(x => String(x || "").trim().toLowerCase()).join("|");
 const sumTotal = (items: any[]) => items.reduce((s, i) => s + Number(i.qty || 0) * Number(i.costPrice || 0), 0);
 
-// ---------- স্টক হিসাবের সাহায্যকারী (ট্রান্সজেকশনের ভেতরে ব্যবহার হয়) ----------
+// ---------- ( ) ----------
 const loadProd = async (tx: any, work: any, id: string) => {
   if (work[id]) return work[id];
   const ref = doc(db, "products", id);
@@ -39,9 +39,9 @@ const reverseItems = async (tx: any, work: any, items: any[]) => {
   for (const it of items || []) {
     if (!it.productId) continue;
     const w = await loadProd(tx, work, it.productId);
-    if (w.missing) throw new Error(`${it.name} প্রোডাক্ট খুঁজে পাওয়া যায়নি!`);
+    if (w.missing) throw new Error(`${it.name} product not found!`);
     const v = w.data.variations.find((x: any) => x.size === it.size && x.color === it.color);
-    if (!v) throw new Error(`${it.name} (${it.size}/${it.color}) খুঁজে পাওয়া যায়নি!`);
+    if (!v) throw new Error(`${it.name} (${it.size}/${it.color}) not found!`);
     v.stock = round3(Number(v.stock || 0) - Number(it.qty || 0));
     w.changed = true;
   }
@@ -53,7 +53,7 @@ const checkNoNegative = (work: any) => {
     if (!w.changed || w.isNew) continue;
     for (const v of w.data.variations) {
       if (Number(v.stock || 0) < -0.0001) {
-        throw new Error(`${w.data.name} (${v.size}/${v.color}): মালের কিছু অংশ দোকানে চলে গেছে বা কমে গেছে, তাই এটা করা যাবে না।`);
+        throw new Error(`${w.data.name} (${v.size}/${v.color}): Some goods have already gone to the shop or stock is less, so this cannot be done.`);
       }
     }
   }
@@ -71,7 +71,7 @@ export default function PurchasePage() {
   const [form, setForm] = useState<any>({});
   const [busy, setBusy] = useState(false);
 
-  // শুধু অ্যাডমিন
+  // 
   useEffect(() => {
     const unsub = auth.onAuthStateChanged(async (user) => {
       if (!user || !user.email) return;
@@ -96,9 +96,9 @@ export default function PurchasePage() {
   }, [role]);
 
   if (role === "loading") return <div className="text-center py-20 text-gray-500">Loading...</div>;
-  if (role !== "admin") return <div className="text-center py-20 text-red-600 font-bold">এই পেজ শুধু অ্যাডমিন দেখতে পারবেন।</div>;
+  if (role !== "admin") return <div className="text-center py-20 text-red-600 font-bold">Only admin can view this page.</div>;
 
-  // ---------- তালিকা ও হিসাব ----------
+  // ---------- ----------
   const byDateDesc = (a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime();
   const creditors = docs.filter(d => d.type === "Creditor").sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   const orders = docs.filter(d => d.type === "PurchaseOrder").sort(byDateDesc);
@@ -122,7 +122,7 @@ export default function PurchasePage() {
     return p ? p.id : null;
   };
 
-  // ---------- ফর্ম খোলা ----------
+  // ---------- ----------
   const baseForm = () => ({ id: "", purchaseId: "", creditorId: "", newName: "", date: todayStr(), origDate: "", origIso: "", expectedDate: "", items: [emptyItem()], paid: "", payShop: "Warehouse", note: "", advanceId: "" });
   const openLocal = () => { setForm(baseForm()); setModal("local"); };
   const openOrder = () => { setForm(baseForm()); setModal("order"); };
@@ -140,7 +140,7 @@ export default function PurchasePage() {
     setModal("editOrder");
   };
 
-  // ---------- আইটেম ফর্ম ----------
+  // ---------- ----------
   const updateItem = (idx: number, patch: any) => {
     const items = form.items.map((it: any, i: number) => i === idx ? { ...it, ...patch } : it);
     const it = items[idx];
@@ -175,16 +175,16 @@ export default function PurchasePage() {
     return out.length ? out : null;
   };
 
-  // ---------- মাল পাওয়া (স্টক + দেনা + নগদ একসাথে) ----------
+  // ---------- ( + + ) ----------
   const saveReceipt = async (source: string) => {
     const sup = supplierOf();
-    if (!sup) return alert("সরবরাহকারী বাছুন বা নতুন নাম লিখুন!");
+    if (!sup) return alert("Select a supplier or write a new name!");
     const items = cleanItems();
-    if (!items) return alert("প্রতিটা আইটেমে নাম, ক্যাটাগরি, সাইজ, রঙ ও পরিমাণ দিন!");
-    if (!form.date) return alert("তারিখ দিন!");
+    if (!items) return alert("Give name, category, size, color and quantity for every item!");
+    if (!form.date) return alert("Enter date!");
     const total = Math.round(sumTotal(items) * 100) / 100;
     const paid = Number(form.paid || 0);
-    if (paid > total && !window.confirm(`দেওয়া টাকা (${money(paid)}) মোট বিলের (${money(total)}) চেয়ে বেশি। তবুও সেভ করবেন?`)) return;
+    if (paid > total && !window.confirm(`Paid amount (${money(paid)}) is more than total bill (${money(total)}). Save anyway?`)) return;
 
     setBusy(true);
     try {
@@ -192,11 +192,11 @@ export default function PurchasePage() {
         const isEdit = !!form.id;
         const receiptRef = isEdit ? doc(db, "shop_statements", form.id) : doc(collection(db, "shop_statements"));
 
-        // ১. পড়া
+        // . 
         let old: any = null;
         if (isEdit) {
           const s = await tx.get(receiptRef);
-          if (!s.exists()) throw new Error("এন্ট্রিটি খুঁজে পাওয়া যায়নি!");
+          if (!s.exists()) throw new Error("Entry not found!");
           old = s.data();
         }
         const work: any = {};
@@ -209,7 +209,7 @@ export default function PurchasePage() {
           let w: any;
           if (id) {
             w = await loadProd(tx, work, id);
-            if (w.missing) throw new Error(`${it.name} প্রোডাক্ট খুঁজে পাওয়া যায়নি!`);
+            if (w.missing) throw new Error(`${it.name} product not found!`);
           } else {
             const nk = `${it.name.toLowerCase()}|${it.category}`;
             if (!newProds[nk]) {
@@ -229,7 +229,7 @@ export default function PurchasePage() {
         }
         checkNoNegative(work);
 
-        // ২. লেখা
+        // . 
         for (const k of Object.keys(work)) {
           const w = work[k];
           if (!w.changed) continue;
@@ -245,13 +245,13 @@ export default function PurchasePage() {
         const dateIso = (isEdit && form.date === form.origDate) ? old.date : dateToIso(form.date);
 
         const debtRef = old?.debtAddId ? doc(db, "shop_statements", old.debtAddId) : doc(collection(db, "shop_statements"));
-        tx.set(debtRef, { shop: COMPANY, type: "DebtAdd", creditorId, amount: total, note: `মাল কেনা (${(old?.source || source) === "Factory" ? "ফ্যাক্টরি" : "লোকাল"})`, date: dateIso, purchaseId: receiptRef.id });
+        tx.set(debtRef, { shop: COMPANY, type: "DebtAdd", creditorId, amount: total, note: `Purchase (${(old?.source || source) === "Factory" ? "Factory" : "Local"})`, date: dateIso, purchaseId: receiptRef.id });
 
         let paidOutId = old?.paidOutId || "";
         if (paid > 0) {
           const pref = paidOutId ? doc(db, "shop_statements", paidOutId) : doc(collection(db, "shop_statements"));
           paidOutId = pref.id;
-          tx.set(pref, { shop: form.payShop, type: "PaidOut", category: "", title: sup.name, note: "মাল কেনার টাকা", amount: paid, creditorId, purchaseId: receiptRef.id, date: dateIso });
+          tx.set(pref, { shop: form.payShop, type: "PaidOut", category: "", title: sup.name, note: "Purchase payment", amount: paid, creditorId, purchaseId: receiptRef.id, date: dateIso });
         } else if (paidOutId) {
           tx.delete(doc(db, "shop_statements", paidOutId));
           paidOutId = "";
@@ -263,21 +263,21 @@ export default function PurchasePage() {
           debtAddId: debtRef.id, paidOutId, note: (form.note || "").trim()
         });
       });
-      setModal(""); alert("সেভ হয়েছে! ওয়্যারহাউসের স্টক ও সরবরাহকারীর দেনা ঠিক হয়েছে।");
+      setModal(""); alert("Saved! Warehouse stock and supplier payable updated.");
     } catch (error: any) {
       console.error(error);
-      alert(error?.message || "সমস্যা হয়েছে!");
+      alert(error?.message || "Something went wrong!");
     }
     setBusy(false);
   };
 
   const deleteReceipt = async (r: any) => {
-    if (!window.confirm("এই কেনা ডিলিট করলে ওয়্যারহাউসের স্টক কমবে এবং সরবরাহকারীর দেনা থেকেও মুছে যাবে। নিশ্চিত?")) return;
+    if (!window.confirm("If you delete this purchase, warehouse stock will go down and it will be removed from supplier payable. Are you sure?")) return;
     try {
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "shop_statements", r.id);
         const s = await tx.get(ref);
-        if (!s.exists()) throw new Error("এন্ট্রিটি আগেই মুছে গেছে!");
+        if (!s.exists()) throw new Error("Entry already deleted!");
         const old: any = s.data();
         const work: any = {};
         await reverseItems(tx, work, old.items);
@@ -290,20 +290,20 @@ export default function PurchasePage() {
         if (old.paidOutId) tx.delete(doc(db, "shop_statements", old.paidOutId));
         tx.delete(ref);
       });
-      alert("ডিলিট হয়েছে!");
+      alert("Deleted!");
     } catch (error: any) {
       console.error(error);
-      alert(error?.message || "সমস্যা হয়েছে!");
+      alert(error?.message || "Something went wrong!");
     }
   };
 
-  // ---------- ফ্যাক্টরি অর্ডার ----------
+  // ---------- ----------
   const saveOrder = async () => {
     const sup = supplierOf();
-    if (!sup) return alert("ফ্যাক্টরির নাম বাছুন বা নতুন নাম লিখুন!");
+    if (!sup) return alert("Select factory name or write a new name!");
     const items = cleanItems();
-    if (!items) return alert("প্রতিটা আইটেমে নাম, ক্যাটাগরি, সাইজ, রঙ ও পরিমাণ দিন!");
-    if (!form.date) return alert("তারিখ দিন!");
+    if (!items) return alert("Give name, category, size, color and quantity for every item!");
+    if (!form.date) return alert("Enter date!");
     const advance = Number(form.paid || 0);
 
     setBusy(true);
@@ -323,7 +323,7 @@ export default function PurchasePage() {
       if (advance > 0) {
         const aref = advanceId ? doc(db, "shop_statements", advanceId) : doc(collection(db, "shop_statements"));
         advanceId = aref.id;
-        batch.set(aref, { shop: form.payShop, type: "PaidOut", category: "", title: sup.name, note: "অগ্রিম (অর্ডারের সময়)", amount: advance, creditorId, purchaseId: poRef.id, date: dateIso });
+        batch.set(aref, { shop: form.payShop, type: "PaidOut", category: "", title: sup.name, note: "Advance (at order time)", amount: advance, creditorId, purchaseId: poRef.id, date: dateIso });
       } else if (advanceId) {
         batch.delete(doc(db, "shop_statements", advanceId));
         advanceId = "";
@@ -332,20 +332,20 @@ export default function PurchasePage() {
       const data = { shop: COMPANY, type: "PurchaseOrder", source: "Factory", creditorId, supplierName: sup.name, date: dateIso, expectedDate: form.expectedDate || "", items, advance, advanceShop: form.payShop, advanceId, note: (form.note || "").trim() };
       if (isEdit) batch.update(poRef, data); else batch.set(poRef, { ...data, status: "Open" });
       await batch.commit();
-      setModal(""); alert("অর্ডার সেভ হয়েছে!");
-    } catch (error) { console.error(error); alert("সমস্যা হয়েছে!"); }
+      setModal(""); alert("Order saved!");
+    } catch (error) { console.error(error); alert("Something went wrong!"); }
     setBusy(false);
   };
 
   const deleteOrder = async (po: any) => {
-    if (receipts.some(r => r.purchaseId === po.id)) return alert("এই অর্ডারে মাল পাওয়ার এন্ট্রি আছে। আগে সেগুলো ডিলিট করুন।");
-    if (!window.confirm("এই অর্ডার ডিলিট করবেন? (অগ্রিম দেওয়া থাকলে ওই টাকার এন্ট্রিও মুছে যাবে)")) return;
+    if (receipts.some(r => r.purchaseId === po.id)) return alert("This order has goods-received entries. Delete them first.");
+    if (!window.confirm("Delete this order? (If advance was paid, that money entry will also be deleted)")) return;
     try {
       const batch = writeBatch(db);
       if (po.advanceId) batch.delete(doc(db, "shop_statements", po.advanceId));
       batch.delete(doc(db, "shop_statements", po.id));
       await batch.commit();
-    } catch (error) { alert("সমস্যা হয়েছে!"); }
+    } catch (error) { alert("Something went wrong!"); }
   };
 
   const toggleClose = async (po: any) => {
@@ -353,7 +353,7 @@ export default function PurchasePage() {
       const batch = writeBatch(db);
       batch.update(doc(db, "shop_statements", po.id), { status: po.status === "Closed" ? "Open" : "Closed" });
       await batch.commit();
-    } catch (error) { alert("সমস্যা হয়েছে!"); }
+    } catch (error) { alert("Something went wrong!"); }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -365,27 +365,27 @@ export default function PurchasePage() {
 
   const formTotal = sumTotal(form.items || []);
   const isOrderForm = modal === "order" || modal === "editOrder";
-  const titles: any = { local: "লোকাল থেকে কেনা (মাল পেয়েছি)", order: "ফ্যাক্টরিতে নতুন অর্ডার", receive: "মাল পেলাম", editReceipt: "কেনা এডিট", editOrder: "অর্ডার এডিট" };
+  const titles: any = { local: "Local Purchase (goods received)", order: "New Factory Order", receive: "Goods Received", editReceipt: "Edit Purchase", editOrder: "Edit Order" };
 
   return (
     <div className="max-w-5xl mx-auto pb-10 px-2 md:px-0">
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.push("/")} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">মাল কেনা</h2>
-          <p className="text-xs text-gray-500">কেনা মাল ওয়্যারহাউসে ঢুকবে, তারপর দোকানে পাঠাবেন</p>
+          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Purchase</h2>
+          <p className="text-xs text-gray-500">Purchased goods will go to warehouse, then send to shop</p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-5">
-        <button onClick={openLocal} className="bg-green-600 text-white py-4 rounded-xl font-bold text-sm flex flex-col items-center gap-1"><ShoppingCart size={22} /> লোকাল থেকে কিনলাম<span className="text-[10px] font-normal text-white/80">মাল হাতে পেয়েছি</span></button>
-        <button onClick={openOrder} className="bg-blue-600 text-white py-4 rounded-xl font-bold text-sm flex flex-col items-center gap-1"><Factory size={22} /> ফ্যাক্টরিতে অর্ডার দিলাম<span className="text-[10px] font-normal text-white/80">মাল পরে আসবে</span></button>
+        <button onClick={openLocal} className="bg-green-600 text-white py-4 rounded-xl font-bold text-sm flex flex-col items-center gap-1"><ShoppingCart size={22} /> Bought Locally<span className="text-[10px] font-normal text-white/80">Goods in hand</span></button>
+        <button onClick={openOrder} className="bg-blue-600 text-white py-4 rounded-xl font-bold text-sm flex flex-col items-center gap-1"><Factory size={22} /> Ordered from Factory<span className="text-[10px] font-normal text-white/80">Goods will come later</span></button>
       </div>
 
-      {/* চলতি অর্ডার */}
-      <h3 className="font-bold text-gray-700 mb-2">চলতি অর্ডার (মাল আসতে বাকি) — {openOrders.length}</h3>
+      {/* */}
+      <h3 className="font-bold text-gray-700 mb-2">Running Orders (goods pending) — {openOrders.length}</h3>
       <div className="space-y-3 mb-6">
-        {openOrders.length === 0 && <p className="text-sm text-gray-500 bg-white border rounded-lg p-4 text-center">কোনো চলতি অর্ডার নেই।</p>}
+        {openOrders.length === 0 && <p className="text-sm text-gray-500 bg-white border rounded-lg p-4 text-center">No running orders.</p>}
         {openOrders.map(po => {
           const info = orderInfo(po);
           return (
@@ -393,8 +393,8 @@ export default function PurchasePage() {
               <div className="p-3 flex justify-between items-start">
                 <div>
                   <p className="font-bold text-brand-navy">{po.supplierName}</p>
-                  <p className="text-xs text-gray-500">অর্ডার: {new Date(po.date).toLocaleDateString("en-GB")}{po.expectedDate ? ` • আসার কথা: ${new Date(`${po.expectedDate}T12:00:00`).toLocaleDateString("en-GB")}` : ""}</p>
-                  {po.advance > 0 && <p className="text-xs text-green-700">অগ্রিম দেওয়া: {money(po.advance)}</p>}
+                  <p className="text-xs text-gray-500">Order: {new Date(po.date).toLocaleDateString("en-GB")}{po.expectedDate ? ` • Expected: ${new Date(`${po.expectedDate}T12:00:00`).toLocaleDateString("en-GB")}` : ""}</p>
+                  {po.advance > 0 && <p className="text-xs text-green-700">Advance paid: {money(po.advance)}</p>}
                 </div>
                 <div className="flex gap-1">
                   <button onClick={() => openEditOrder(po)} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={14} /></button>
@@ -405,28 +405,28 @@ export default function PurchasePage() {
                 {info.rows.map((r: any, i: number) => (
                   <div key={i} className="flex justify-between text-xs border-t pt-1">
                     <span className="text-gray-700">{r.name} • {r.size}/{r.color}</span>
-                    <span className="text-gray-600">অর্ডার {r.qty} • এসেছে {r.got} • <b className={r.pending > 0 ? "text-orange-600" : "text-green-600"}>বাকি {r.pending}</b></span>
+                    <span className="text-gray-600">Order {r.qty} • Received {r.got} • <b className={r.pending > 0 ? "text-orange-600" : "text-green-600"}>Remaining {r.pending}</b></span>
                   </div>
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-2 p-3 pt-1">
-                <button onClick={() => openReceive(po)} className="bg-green-600 text-white py-2.5 rounded-lg font-bold text-sm">মাল পেলাম</button>
-                <button onClick={() => toggleClose(po)} className="border py-2.5 rounded-lg text-sm text-gray-600">বন্ধ করুন (বাকি মাল আসবে না)</button>
+                <button onClick={() => openReceive(po)} className="bg-green-600 text-white py-2.5 rounded-lg font-bold text-sm">Goods Received</button>
+                <button onClick={() => toggleClose(po)} className="border py-2.5 rounded-lg text-sm text-gray-600">Close (remaining goods will not come)</button>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* কেনা মালের তালিকা */}
-      <h3 className="font-bold text-gray-700 mb-2">কেনা মালের তালিকা (মাল পেয়েছি) — {receipts.length}</h3>
+      {/* Item List */}
+      <h3 className="font-bold text-gray-700 mb-2">Purchase List (goods received) — {receipts.length}</h3>
       <div className="space-y-3 mb-6">
-        {receipts.length === 0 && <p className="text-sm text-gray-500 bg-white border rounded-lg p-4 text-center">এখনো কিছু কেনা হয়নি।</p>}
+        {receipts.length === 0 && <p className="text-sm text-gray-500 bg-white border rounded-lg p-4 text-center">Nothing purchased yet.</p>}
         {receipts.map(r => (
           <div key={r.id} className="bg-white border rounded-xl p-3">
             <div className="flex justify-between items-start">
               <div>
-                <p className="font-bold text-brand-navy">{r.supplierName} <span className={`text-[10px] px-1.5 py-0.5 rounded ml-1 ${r.source === "Factory" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}>{r.source === "Factory" ? "ফ্যাক্টরি" : "লোকাল"}</span></p>
+                <p className="font-bold text-brand-navy">{r.supplierName} <span className={`text-[10px] px-1.5 py-0.5 rounded ml-1 ${r.source === "Factory" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}>{r.source === "Factory" ? "Factory" : "Local"}</span></p>
                 <p className="text-xs text-gray-500">{new Date(r.date).toLocaleDateString("en-GB")}</p>
               </div>
               <div className="flex gap-1">
@@ -440,31 +440,31 @@ export default function PurchasePage() {
               ))}
             </div>
             <div className="grid grid-cols-3 gap-2 mt-2 text-center">
-              <div className="bg-gray-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">মোট বিল</p><p className="font-bold text-sm">{money(r.total)}</p></div>
-              <div className="bg-green-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">দিয়েছি</p><p className="font-bold text-sm text-green-700">{money(r.paid)}</p></div>
-              <div className="bg-red-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">বাকি</p><p className="font-bold text-sm text-red-600">{money(Number(r.total || 0) - Number(r.paid || 0))}</p></div>
+              <div className="bg-gray-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">Total Bill</p><p className="font-bold text-sm">{money(r.total)}</p></div>
+              <div className="bg-green-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">Paid</p><p className="font-bold text-sm text-green-700">{money(r.paid)}</p></div>
+              <div className="bg-red-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">Due</p><p className="font-bold text-sm text-red-600">{money(Number(r.total || 0) - Number(r.paid || 0))}</p></div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* শেষ হওয়া / বন্ধ অর্ডার */}
+      {/* / */}
       <div className="bg-white border rounded-xl mb-4">
         <button onClick={() => setShowDone(!showDone)} className="w-full p-3 flex justify-between items-center">
-          <span className="font-bold text-gray-600 text-sm">পুরো আসা বা বন্ধ করা অর্ডার ({doneOrders.length})</span>
+          <span className="font-bold text-gray-600 text-sm">Fully received or closed orders ({doneOrders.length})</span>
           {showDone ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
         {showDone && (
           <div className="px-3 pb-3 space-y-2">
-            {doneOrders.length === 0 && <p className="text-xs text-gray-500">কিছু নেই।</p>}
+            {doneOrders.length === 0 && <p className="text-xs text-gray-500">Nothing here.</p>}
             {doneOrders.map(po => (
               <div key={po.id} className="border rounded-lg p-2 flex justify-between items-center">
                 <div>
                   <p className="text-sm font-bold text-brand-navy">{po.supplierName}</p>
-                  <p className="text-[11px] text-gray-500">{new Date(po.date).toLocaleDateString("en-GB")} • {po.status === "Closed" ? "বন্ধ করা" : "পুরো এসেছে"}</p>
+                  <p className="text-[11px] text-gray-500">{new Date(po.date).toLocaleDateString("en-GB")} • {po.status === "Closed" ? "Closed" : "Fully received"}</p>
                 </div>
                 <div className="flex gap-1">
-                  {po.status === "Closed" && <button onClick={() => toggleClose(po)} className="px-2 py-1 text-xs border rounded">আবার চালু করুন</button>}
+                  {po.status === "Closed" && <button onClick={() => toggleClose(po)} className="px-2 py-1 text-xs border rounded">Reopen</button>}
                   <button onClick={() => deleteOrder(po)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={14} /></button>
                 </div>
               </div>
@@ -475,76 +475,76 @@ export default function PurchasePage() {
 
       <datalist id="productNames">{productNames.map(n => <option key={n} value={n} />)}</datalist>
 
-      {/* ফর্ম */}
+      {/* */}
       {modal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
           <div className="bg-white p-4 rounded-xl w-full max-w-md max-h-[92vh] overflow-y-auto">
             <h3 className="text-lg font-bold mb-3">{titles[modal]}</h3>
-            {modal === "editReceipt" && <p className="text-xs bg-yellow-100 text-yellow-800 p-2 rounded mb-3">এডিট করলে আগের স্টক ও দেনা উল্টে নতুন হিসাব বসবে।</p>}
+            {modal === "editReceipt" && <p className="text-xs bg-yellow-100 text-yellow-800 p-2 rounded mb-3">Editing will reverse old stock and payable, then apply new calculation.</p>}
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <label className="text-xs font-medium">{isOrderForm ? "ফ্যাক্টরির নাম" : "কার কাছ থেকে কিনলেন"}</label>
+                <label className="text-xs font-medium">{isOrderForm ? "Factory Name" : "Bought from whom"}</label>
                 <select className="w-full border p-2 rounded" value={form.creditorId} onChange={e => setForm({ ...form, creditorId: e.target.value })}>
-                  <option value="">-- বাছুন --</option>
+                  <option value="">-- Select --</option>
                   {creditors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  <option value="__new">+ নতুন নাম লিখব</option>
+                  <option value="__new">+ Write new name</option>
                 </select>
-                {form.creditorId === "__new" && <input className="w-full border p-2 rounded mt-2" placeholder="নতুন নাম" value={form.newName} onChange={e => setForm({ ...form, newName: e.target.value })} />}
+                {form.creditorId === "__new" && <input className="w-full border p-2 rounded mt-2" placeholder="New name" value={form.newName} onChange={e => setForm({ ...form, newName: e.target.value })} />}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div><label className="text-xs font-medium">{isOrderForm ? "অর্ডারের তারিখ" : "তারিখ"}</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
-                {isOrderForm && <div><label className="text-xs font-medium">কবে আসার কথা</label><input type="date" className="w-full border p-2 rounded" value={form.expectedDate} onChange={e => setForm({ ...form, expectedDate: e.target.value })} /></div>}
+                <div><label className="text-xs font-medium">{isOrderForm ? "Order Date" : "Date"}</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+                {isOrderForm && <div><label className="text-xs font-medium">Expected date</label><input type="date" className="w-full border p-2 rounded" value={form.expectedDate} onChange={e => setForm({ ...form, expectedDate: e.target.value })} /></div>}
               </div>
 
-              <p className="text-sm font-bold text-gray-700 pt-1">মালের তালিকা</p>
+              <p className="text-sm font-bold text-gray-700 pt-1">Item List</p>
               {form.items.map((it: any, idx: number) => (
                 <div key={idx} className="border rounded-lg p-2 bg-gray-50 space-y-2">
                   <div className="flex gap-2">
-                    <input list="productNames" placeholder="প্রোডাক্টের নাম" className="flex-1 border p-2 rounded text-sm" value={it.name} onChange={e => updateItem(idx, { name: e.target.value })} />
+                    <input list="productNames" placeholder="Product name" className="flex-1 border p-2 rounded text-sm" value={it.name} onChange={e => updateItem(idx, { name: e.target.value })} />
                     {form.items.length > 1 && <button type="button" onClick={() => removeItem(idx)} className="p-2 text-red-500"><Trash2 size={16} /></button>}
                   </div>
                   <select className="w-full border p-2 rounded text-sm" value={it.category} onChange={e => updateItem(idx, { category: e.target.value })}>
-                    <option value="">-- ক্যাটাগরি --</option>
+                    <option value="">-- Category --</option>
                     {allCategories.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <div className="grid grid-cols-2 gap-2">
-                    <input placeholder="সাইজ (যেমন 5 MM)" className="border p-2 rounded text-sm" value={it.size} onChange={e => updateItem(idx, { size: e.target.value })} />
-                    <input placeholder="রঙ" className="border p-2 rounded text-sm" value={it.color} onChange={e => updateItem(idx, { color: e.target.value })} />
+                    <input placeholder="Size (e.g. 5 MM)" className="border p-2 rounded text-sm" value={it.size} onChange={e => updateItem(idx, { size: e.target.value })} />
+                    <input placeholder="Color" className="border p-2 rounded text-sm" value={it.color} onChange={e => updateItem(idx, { color: e.target.value })} />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <input type="number" step="any" placeholder={isOrderForm ? "অর্ডার পরিমাণ" : "পরিমাণ (পিস)"} className="border p-2 rounded text-sm font-bold" value={it.qty} onChange={e => updateItem(idx, { qty: e.target.value })} />
-                    <input type="number" step="any" placeholder="কেনা দাম (৳)" className="border p-2 rounded text-sm" value={it.costPrice} onChange={e => updateItem(idx, { costPrice: e.target.value })} />
+                    <input type="number" step="any" placeholder={isOrderForm ? "Order quantity" : "Quantity (pcs)"} className="border p-2 rounded text-sm font-bold" value={it.qty} onChange={e => updateItem(idx, { qty: e.target.value })} />
+                    <input type="number" step="any" placeholder="Purchase price (৳)" className="border p-2 rounded text-sm" value={it.costPrice} onChange={e => updateItem(idx, { costPrice: e.target.value })} />
                   </div>
                   <p className="text-xs text-right text-gray-500">= {money(Number(it.qty || 0) * Number(it.costPrice || 0))}</p>
                 </div>
               ))}
-              <button type="button" onClick={() => setForm({ ...form, items: [...form.items, emptyItem()] })} className="w-full border border-dashed py-2 rounded-lg text-sm text-brand-navy flex items-center justify-center gap-1"><PlusCircle size={16} /> আরেকটা আইটেম যোগ করুন</button>
+              <button type="button" onClick={() => setForm({ ...form, items: [...form.items, emptyItem()] })} className="w-full border border-dashed py-2 rounded-lg text-sm text-brand-navy flex items-center justify-center gap-1"><PlusCircle size={16} /> Add another item</button>
 
               <div className="bg-blue-50 rounded-lg p-3 flex justify-between items-center">
-                <span className="font-bold text-brand-navy text-sm">মোট বিল</span>
+                <span className="font-bold text-brand-navy text-sm">Total Bill</span>
                 <span className="text-xl font-bold text-brand-navy">{money(formTotal)}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-medium">{isOrderForm ? "অগ্রিম দিলে (৳)" : "এখন কত টাকা দিলেন (৳)"}</label>
+                  <label className="text-xs font-medium">{isOrderForm ? "Advance paid (৳)" : "How much paid now (৳)"}</label>
                   <input type="number" step="any" className="w-full border p-2 rounded font-bold" value={form.paid} onChange={e => setForm({ ...form, paid: e.target.value })} />
                 </div>
                 <div>
-                  <label className="text-xs font-medium">কোথা থেকে দিলেন</label>
+                  <label className="text-xs font-medium">Paid from where</label>
                   <select className="w-full border p-2 rounded" value={form.payShop} onChange={e => setForm({ ...form, payShop: e.target.value })}>
                     {payShops.map(n => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </div>
               </div>
-              {!isOrderForm && <p className="text-xs text-red-600">বাকি থাকবে (সরবরাহকারীর দেনা): {money(formTotal - Number(form.paid || 0))}</p>}
+              {!isOrderForm && <p className="text-xs text-red-600">Due will remain (supplier payable): {money(formTotal - Number(form.paid || 0))}</p>}
 
-              <div><label className="text-xs font-medium">নোট (না লিখলেও চলবে)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
+              <div><label className="text-xs font-medium">Note (optional)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setModal("")} className="px-4 py-2 border rounded">Cancel</button>
-                <button type="submit" disabled={busy} className="px-4 py-2 bg-brand-navy text-white rounded disabled:opacity-50">{busy ? "সেভ হচ্ছে..." : isOrderForm ? "অর্ডার সেভ করুন" : "মাল স্টকে তুলুন"}</button>
+                <button type="submit" disabled={busy} className="px-4 py-2 bg-brand-navy text-white rounded disabled:opacity-50">{busy ? "Saving..." : isOrderForm ? "Save Order" : "Add Goods to Stock"}</button>
               </div>
             </form>
           </div>

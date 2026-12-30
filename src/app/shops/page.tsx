@@ -10,7 +10,7 @@ export default function ShopsPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   
-  // এডিট স্টেট
+  // 
   const [editingShop, setEditingShop] = useState<any>(null);
   const [editName, setEditName] = useState("");
 
@@ -29,28 +29,28 @@ export default function ShopsPage() {
     if (!trimmedName) return;
 
     const isDuplicate = shops.some(shop => shop.name.toLowerCase() === trimmedName.toLowerCase());
-    if (isDuplicate) { setError("এই দোকানটি আগেই যোগ করা আছে!"); return; }
+    if (isDuplicate) { setError("This shop has already been added!"); return; }
 
     try {
       await addDoc(collection(db, "shops"), { name: trimmedName, createdAt: new Date().toISOString() });
       setNewShop("");
-      setSuccess("দোকান সফলভাবে যোগ হয়েছে!");
+      setSuccess("Shop added successfully!");
       setTimeout(() => setSuccess(""), 3000);
-    } catch (err) { setError("দোকান যোগ করতে সমস্যা হয়েছে!"); }
+    } catch (err) { setError("Failed to add shop!"); }
   };
 
-  // এডিট আপডেট
+  // 
   const handleUpdateShop = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingShop) return;
     try {
       await updateDoc(doc(db, "shops", editingShop.id), { name: editName.trim() });
       setEditingShop(null);
-    } catch (error) { alert("এডিট করতে সমস্যা হয়েছে!"); }
+    } catch (error) { alert("Failed to edit shop!"); }
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm("আপনি কি নিশ্চিত এই দোকানটি ডিলিট করতে চান?")) {
+    if (window.confirm("Are you sure you want to delete this shop?")) {
       await deleteDoc(doc(db, "shops", id));
     }
   };

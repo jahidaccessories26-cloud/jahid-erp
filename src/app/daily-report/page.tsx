@@ -8,9 +8,9 @@ import { ArrowLeft, Share2, Edit, Trash2, ChevronDown, ChevronUp, PlusCircle } f
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-// দেনার খাতার এন্ট্রি এই নামে জমা থাকে (কোনো দোকানের নয়)
+// ( )
 const COMPANY = "__company";
-const KINDS = { Supplier: "মহাজন / সরবরাহকারী", Loan: "লোন", Other: "অন্যান্য" };
+const KINDS = { Supplier: "Supplier", Loan: "Loan", Other: "Other" };
 
 const toDateInput = (iso: string) => {
   const d = new Date(iso);
@@ -43,7 +43,7 @@ export default function DailyReportPage() {
   const [modal, setModal] = useState("");
   const [form, setForm] = useState<any>({});
 
-  // শুধু অ্যাডমিন দেখতে পারবে
+  // 
   useEffect(() => {
     const unsub = auth.onAuthStateChanged(async (user) => {
       if (!user || !user.email) return;
@@ -67,7 +67,7 @@ export default function DailyReportPage() {
   };
   const [rangeStart, rangeEnd] = getRange();
 
-  // সবসময়ের ডেটা (মালের দাম, পাওনা, দেনা)
+  // ( , , )
   useEffect(() => {
     if (role !== "admin") return;
     const subs = [
@@ -80,7 +80,7 @@ export default function DailyReportPage() {
     return () => subs.forEach(u => u());
   }, [role]);
 
-  // নির্বাচিত দিন বা মাসের দোকানের হিসাব
+  // 
   useEffect(() => {
     if (role !== "admin") return;
     const unsub = onSnapshot(query(collection(db, "shop_statements"), where("date", ">=", rangeStart), where("date", "<=", rangeEnd)), s => {
@@ -90,9 +90,9 @@ export default function DailyReportPage() {
   }, [role, mode, dayVal, monthVal]);
 
   if (role === "loading") return <div className="text-center py-20 text-gray-500">Loading...</div>;
-  if (role !== "admin") return <div className="text-center py-20 text-red-600 font-bold">এই পেজ শুধু অ্যাডমিন দেখতে পারবেন।</div>;
+  if (role !== "admin") return <div className="text-center py-20 text-red-600 font-bold">Only admin can view this page.</div>;
 
-  // ---------- লাভ-লস ও নগদ হিসাব ----------
+  // ---------- - Cash ----------
   const periodParty = partyAll.filter(t => t.date >= rangeStart && t.date <= rangeEnd);
   const invCost: any = {};
   shopInv.forEach(i => { invCost[i.id] = Number(i.costPrice || 0); });
@@ -138,7 +138,7 @@ export default function DailyReportPage() {
   rows.forEach(r => Object.keys(r).forEach(k => { if (k !== "key") T[k] = (T[k] || 0) + r[k]; }));
   const t = (k: string) => Number(T[k] || 0);
 
-  // ---------- মোট অবস্থা ----------
+  // ---------- ----------
   let warehouseValue = 0;
   products.forEach(p => (p.variations || []).forEach((v: any) => { warehouseValue += Number(v.stock || 0) * Number(v.costPrice || 0); }));
   const shopValues: any = {};
@@ -168,7 +168,7 @@ export default function DailyReportPage() {
 
   const periodLabel = mode === "day" ? new Date(`${dayVal}T12:00:00`).toLocaleDateString("en-GB") : monthVal.split("-").reverse().join("/");
 
-  // ---------- দেনার খাতা: সেভ / ডিলিট ----------
+  // ---------- : / ----------
   const openModal = (name: string, data: any) => { setForm(data); setModal(name); };
 
   const handleModalSave = async (e: React.FormEvent) => {
@@ -177,42 +177,42 @@ export default function DailyReportPage() {
     try {
       if (modal === "creditor") {
         const name = (form.name || "").trim();
-        if (!name) return alert("নাম লিখুন!");
-        if (creditors.some(c => c.name === name && c.id !== form.id)) return alert("এই নাম আগে থেকেই আছে!");
+        if (!name) return alert("Enter name!");
+        if (creditors.some(c => c.name === name && c.id !== form.id)) return alert("This name already exists!");
         if (form.id) {
           await updateDoc(doc(db, "shop_statements", form.id), { name, kind: form.kind });
           await Promise.all(debtDocs.filter(d => d.type === "PaidOut" && d.creditorId === form.id).map(d => updateDoc(doc(db, "shop_statements", d.id), { title: name })));
         } else {
           const ref = await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "Creditor", name, kind: form.kind, amount: 0, date: new Date().toISOString() });
           if (Number(form.opening) > 0) {
-            await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: ref.id, amount: Number(form.opening), note: "আগের বাকি", date: new Date().toISOString() });
+            await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: ref.id, amount: Number(form.opening), note: "Old due", date: new Date().toISOString() });
           }
         }
       } else if (modal === "debt") {
-        if (!(amount > 0)) return alert("টাকার পরিমাণ লিখুন!");
+        if (!(amount > 0)) return alert("Enter amount!");
         await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: form.creditorId, amount, note: (form.note || "").trim(), date: dateToIso(form.date) });
       } else if (modal === "pay") {
-        if (!(amount > 0)) return alert("টাকার পরিমাণ লিখুন!");
-        if (!form.shop) return alert("কোন দোকান থেকে দিলেন তা বাছুন!");
+        if (!(amount > 0)) return alert("Enter amount!");
+        if (!form.shop) return alert("Select which shop paid!");
         await addDoc(collection(db, "shop_statements"), { shop: form.shop, type: "PaidOut", category: "", title: form.creditorName, note: (form.note || "").trim(), amount, creditorId: form.creditorId, date: dateToIso(form.date) });
       } else if (modal === "edit") {
-        if (!(amount > 0)) return alert("টাকার পরিমাণ লিখুন!");
+        if (!(amount > 0)) return alert("Enter amount!");
         await updateDoc(doc(db, "shop_statements", form.id), { amount, note: (form.note || "").trim(), ...(form.date !== form.origDate ? { date: dateToIso(form.date) } : {}) });
       }
-      setModal(""); alert("সেভ হয়েছে!");
-    } catch (error) { alert("সমস্যা হয়েছে!"); }
+      setModal(""); alert("Saved!");
+    } catch (error) { alert("Something went wrong!"); }
   };
 
   const deleteEntry = async (entry: any) => {
-    const msg = entry.type === "PaidOut" ? "এই শোধ ডিলিট করলে দোকানের হিসাব থেকেও মুছে যাবে। নিশ্চিত?" : "এই এন্ট্রি ডিলিট করবেন?";
+    const msg = entry.type === "PaidOut" ? "Deleting this payment will also remove it from the shop account. Are you sure?" : "Delete this entry?";
     if (!window.confirm(msg)) return;
-    try { await deleteDoc(doc(db, "shop_statements", entry.id)); } catch (error) { alert("সমস্যা হয়েছে!"); }
+    try { await deleteDoc(doc(db, "shop_statements", entry.id)); } catch (error) { alert("Something went wrong!"); }
   };
 
   const deleteCreditor = async (c: any) => {
-    if (c.entries.length > 0) return alert("এই নামে এন্ট্রি আছে। আগে সেগুলো ডিলিট করুন।");
-    if (!window.confirm("এই নাম ডিলিট করবেন?")) return;
-    try { await deleteDoc(doc(db, "shop_statements", c.id)); } catch (error) { alert("সমস্যা হয়েছে!"); }
+    if (c.entries.length > 0) return alert("This name has entries. Delete them first.");
+    if (!window.confirm("Delete this name?")) return;
+    try { await deleteDoc(doc(db, "shop_statements", c.id)); } catch (error) { alert("Something went wrong!"); }
   };
 
   // ---------- PDF ----------
@@ -278,122 +278,122 @@ export default function DailyReportPage() {
     } else { pdf.save(fileName); }
   };
 
-  const modalTitle = modal === "creditor" ? (form.id ? "নাম এডিট" : "নতুন পাওনাদার / লোন") : modal === "debt" ? `${form.creditorName} — দেনা বাড়ল` : modal === "pay" ? `${form.creditorName} — শোধ করলাম` : "এন্ট্রি এডিট";
+  const modalTitle = modal === "creditor" ? (form.id ? "Edit Name" : "New Payable / Loan") : modal === "debt" ? `${form.creditorName} — Add Payable` : modal === "pay" ? `${form.creditorName} — Paid` : "Edit Entry";
 
   return (
     <div className="max-w-5xl mx-auto pb-10 px-2 md:px-0">
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.push("/admin")} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
-        <h2 className="text-xl md:text-2xl font-bold text-brand-navy">দৈনিক মোট হিসাব</h2>
+        <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Daily Report</h2>
       </div>
 
-      {/* দিন / মাস */}
+      {/* / */}
       <div className="bg-white p-3 rounded-xl border mb-4">
         <div className="grid grid-cols-2 gap-2 mb-2">
-          <button onClick={() => setMode("day")} className={`py-2 rounded-lg text-sm font-bold ${mode === "day" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>দিনের হিসাব</button>
-          <button onClick={() => setMode("month")} className={`py-2 rounded-lg text-sm font-bold ${mode === "month" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>মাসের হিসাব</button>
+          <button onClick={() => setMode("day")} className={`py-2 rounded-lg text-sm font-bold ${mode === "day" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>Daily</button>
+          <button onClick={() => setMode("month")} className={`py-2 rounded-lg text-sm font-bold ${mode === "month" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>Monthly</button>
         </div>
         <div className="flex gap-2">
           {mode === "day"
             ? <input type="date" max={todayStr()} className="flex-1 border p-2 rounded" value={dayVal} onChange={e => e.target.value && setDayVal(e.target.value)} />
             : <input type="month" max={todayStr().slice(0, 7)} className="flex-1 border p-2 rounded" value={monthVal} onChange={e => e.target.value && setMonthVal(e.target.value)} />}
-          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">আজ</button>
+          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">Today</button>
         </div>
       </div>
 
-      <button onClick={handlePdf} className="w-full bg-brand-navy text-white py-2 rounded-lg text-sm mb-4 flex items-center justify-center gap-2"><Share2 size={16} /> রিপোর্টের PDF শেয়ার করুন</button>
+      <button onClick={handlePdf} className="w-full bg-brand-navy text-white py-2 rounded-lg text-sm mb-4 flex items-center justify-center gap-2"><Share2 size={16} /> Share Report PDF</button>
 
-      {/* লাভ-লস */}
+      {/* - */}
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
-        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">লাভ-লস: {periodLabel}</p>
+        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">Profit / Loss: {periodLabel}</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>লোকাল বিক্রি</span><b className="text-green-600">{money(t("localSales"))}</b></div>
-          <div className="flex justify-between"><span>পার্টি সেল (বিল)</span><b className="text-green-600">{money(t("partyBill"))}</b></div>
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট বিক্রি</span><b>{money(t("revenue"))}</b></div>
-          <div className="flex justify-between pt-1"><span>বিক্রি হওয়া মালের কেনা দাম</span><b className="text-orange-600">− {money(t("cogs"))}</b></div>
-          <div className="flex justify-between"><span>খরচ</span><b className="text-red-600">− {money(t("expense"))}</b></div>
+          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">{money(t("localSales"))}</b></div>
+          <div className="flex justify-between"><span>Party Sales (Bill)</span><b className="text-green-600">{money(t("partyBill"))}</b></div>
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Sales</span><b>{money(t("revenue"))}</b></div>
+          <div className="flex justify-between pt-1"><span>Cost of Goods Sold</span><b className="text-orange-600">− {money(t("cogs"))}</b></div>
+          <div className="flex justify-between"><span>Expense</span><b className="text-red-600">− {money(t("expense"))}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${t("profit") >= 0 ? "bg-green-50" : "bg-red-50"}`}>
-          <span className="font-bold text-brand-navy">{t("profit") >= 0 ? "লাভ" : "লস"}</span>
+          <span className="font-bold text-brand-navy">{t("profit") >= 0 ? "Profit" : "Loss"}</span>
           <span className={`text-xl font-bold ${t("profit") >= 0 ? "text-green-700" : "text-red-700"}`}>{money(Math.abs(t("profit")))}</span>
         </div>
-        {t("unknown") > 0 && <p className="px-3 py-2 text-xs bg-yellow-100 text-yellow-800">{t("unknown")} টি বিক্রির কেনা দাম জানা নেই, ওগুলো হিসাবে ধরা হয়নি।</p>}
-        <p className="px-3 py-2 text-xs text-gray-500 border-t">পেমেন্ট দেওয়া, নিজস্ব ট্রান্সফার ও দেনা শোধ লাভ-লস কমায় না, এগুলো শুধু নগদ কমায়।</p>
+        {t("unknown") > 0 && <p className="px-3 py-2 text-xs bg-yellow-100 text-yellow-800">{t("unknown")} sales have no purchase cost, so they are not counted.</p>}
+        <p className="px-3 py-2 text-xs text-gray-500 border-t">Payments, own transfers and due payments do not reduce profit/loss. They only reduce cash.</p>
       </div>
 
-      {/* নগদ হিসাব */}
+      {/* Cash */}
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
-        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">নগদ হিসাব</p>
+        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">Cash</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>লোকাল বিক্রি</span><b className="text-green-600">{money(t("localSales"))}</b></div>
-          <div className="flex justify-between"><span>পার্টির কাছ থেকে পাওয়া</span><b className="text-green-600">{money(t("partyPaid"))}</b></div>
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট আয়</span><b className="text-green-700">{money(t("cashIn"))}</b></div>
-          <div className="flex justify-between pt-1"><span>খরচ</span><b className="text-red-600">{money(t("expense"))}</b></div>
-          <div className="flex justify-between"><span>পেমেন্ট দিয়েছি (দেনা শোধসহ)</span><b className="text-orange-600">{money(t("paidOut"))}</b></div>
-          <div className="flex justify-between"><span>নিজস্ব অ্যাকাউন্টে ট্রান্সফার</span><b className="text-purple-600">{money(t("transfer"))}</b></div>
-          {t("purchase") > 0 && <div className="flex justify-between"><span>মাল কেনা</span><b className="text-blue-600">{money(t("purchase"))}</b></div>}
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট বের হয়েছে</span><b className="text-red-700">{money(t("cashOut"))}</b></div>
+          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">{money(t("localSales"))}</b></div>
+          <div className="flex justify-between"><span>Received from Party</span><b className="text-green-600">{money(t("partyPaid"))}</b></div>
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash In</span><b className="text-green-700">{money(t("cashIn"))}</b></div>
+          <div className="flex justify-between pt-1"><span>Expense</span><b className="text-red-600">{money(t("expense"))}</b></div>
+          <div className="flex justify-between"><span>Paid Out (including due payment)</span><b className="text-orange-600">{money(t("paidOut"))}</b></div>
+          <div className="flex justify-between"><span>Transfer to Own Account</span><b className="text-purple-600">{money(t("transfer"))}</b></div>
+          {t("purchase") > 0 && <div className="flex justify-between"><span>Purchase</span><b className="text-blue-600">{money(t("purchase"))}</b></div>}
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash Out</span><b className="text-red-700">{money(t("cashOut"))}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${t("cashIn") - t("cashOut") >= 0 ? "bg-green-50" : "bg-red-50"}`}>
-          <span className="font-bold text-brand-navy">নিট নগদ</span>
+          <span className="font-bold text-brand-navy">Net Cash</span>
           <span className={`text-xl font-bold ${t("cashIn") - t("cashOut") >= 0 ? "text-green-700" : "text-red-700"}`}>{money(t("cashIn") - t("cashOut"))}</span>
         </div>
       </div>
 
-      {/* দোকান অনুযায়ী */}
-      <h3 className="font-bold text-gray-700 mb-2">দোকান অনুযায়ী</h3>
+      {/* By Shop */}
+      <h3 className="font-bold text-gray-700 mb-2">By Shop</h3>
       <div className="space-y-2 mb-4">
-        {rows.length === 0 && <p className="text-sm text-gray-500">কোনো দোকান পাওয়া যায়নি।</p>}
+        {rows.length === 0 && <p className="text-sm text-gray-500">No shop found.</p>}
         {rows.map(r => (
           <div key={r.key} className="bg-white border rounded-lg p-3">
-            <p className="font-bold text-brand-navy mb-1">{r.key || "(দোকান বাছা হয়নি)"}</p>
+            <p className="font-bold text-brand-navy mb-1">{r.key || "(No shop selected)"}</p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-              <div className="flex justify-between"><span>লোকাল বিক্রি</span><b>{money(r.localSales)}</b></div>
-              <div className="flex justify-between"><span>পার্টি বিল</span><b>{money(r.partyBill)}</b></div>
-              <div className="flex justify-between"><span>খরচ</span><b className="text-red-600">{money(r.expense)}</b></div>
-              <div className="flex justify-between"><span>{r.profit >= 0 ? "লাভ" : "লস"}</span><b className={r.profit >= 0 ? "text-green-600" : "text-red-600"}>{money(Math.abs(r.profit))}</b></div>
-              <div className="flex justify-between col-span-2 border-t pt-1"><span>নিট নগদ</span><b className={r.net >= 0 ? "text-green-700" : "text-red-700"}>{money(r.net)}</b></div>
+              <div className="flex justify-between"><span>Local Sales</span><b>{money(r.localSales)}</b></div>
+              <div className="flex justify-between"><span>Party Bill</span><b>{money(r.partyBill)}</b></div>
+              <div className="flex justify-between"><span>Expense</span><b className="text-red-600">{money(r.expense)}</b></div>
+              <div className="flex justify-between"><span>{r.profit >= 0 ? "Profit" : "Loss"}</span><b className={r.profit >= 0 ? "text-green-600" : "text-red-600"}>{money(Math.abs(r.profit))}</b></div>
+              <div className="flex justify-between col-span-2 border-t pt-1"><span>Net Cash</span><b className={r.net >= 0 ? "text-green-700" : "text-red-700"}>{money(r.net)}</b></div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* মোট অবস্থা */}
+      {/* */}
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
-        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">এখনকার মোট অবস্থা</p>
+        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">Current Total Position</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>ওয়্যারহাউসের মালের দাম</span><b>{money(warehouseValue)}</b></div>
-          {Object.keys(shopValues).map(k => <div key={k} className="flex justify-between"><span>{k || "(দোকান বাছা হয়নি)"} — মালের দাম</span><b>{money(shopValues[k])}</b></div>)}
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট মালের দাম</span><b className="text-brand-navy">{money(stockTotal)}</b></div>
-          <div className="flex justify-between pt-2"><span>পার্টির কাছে মোট পাওনা</span><b className="text-green-600">{money(receivable)}</b></div>
-          <div className="flex justify-between"><span>আমার মোট দেনা / লোন</span><b className="text-red-600">{money(totalDebt)}</b></div>
+          <div className="flex justify-between"><span>Warehouse Stock Value</span><b>{money(warehouseValue)}</b></div>
+          {Object.keys(shopValues).map(k => <div key={k} className="flex justify-between"><span>{k || "(No shop selected)"} — Stock Value</span><b>{money(shopValues[k])}</b></div>)}
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Stock Value</span><b className="text-brand-navy">{money(stockTotal)}</b></div>
+          <div className="flex justify-between pt-2"><span>Total Due from Party</span><b className="text-green-600">{money(receivable)}</b></div>
+          <div className="flex justify-between"><span>My Total Payable / Loan</span><b className="text-red-600">{money(totalDebt)}</b></div>
         </div>
         <div className="px-3 py-3 bg-blue-50 flex justify-between items-center">
-          <span className="font-bold text-brand-navy text-sm">মাল + পাওনা − দেনা<br /><span className="text-[10px] font-normal text-gray-500">(হাতে থাকা নগদ টাকা বাদে)</span></span>
+          <span className="font-bold text-brand-navy text-sm">Stock + Receivable − Payable<br /><span className="text-[10px] font-normal text-gray-500">(excluding cash in hand)</span></span>
           <span className={`text-xl font-bold ${netPosition >= 0 ? "text-brand-navy" : "text-red-700"}`}>{money(netPosition)}</span>
         </div>
       </div>
 
-      {/* পার্টির পাওনা */}
+      {/* */}
       <div className="bg-white rounded-xl border mb-4">
         <button onClick={() => setShowBuyerDues(!showBuyerDues)} className="w-full p-3 flex justify-between items-center">
-          <span className="font-bold text-green-700 text-sm">কার কাছে কত পাওনা ({buyerDues.length} জন)</span>
+          <span className="font-bold text-green-700 text-sm">Who Owes How Much ({buyerDues.length} people)</span>
           {showBuyerDues ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
         {showBuyerDues && (
           <div className="px-3 pb-3">
-            {buyerDues.length === 0 && <p className="text-xs text-gray-500">কারো কাছে বাকি নেই।</p>}
+            {buyerDues.length === 0 && <p className="text-xs text-gray-500">No one has any due.</p>}
             {buyerDues.map((b, i) => <div key={i} className="flex justify-between text-sm border-t py-1"><span className="text-gray-700">{b.name}</span><b className="text-green-600">{money(b.due)}</b></div>)}
           </div>
         )}
       </div>
 
-      {/* দেনার খাতা */}
+      {/* */}
       <div className="flex justify-between items-center mb-2">
-        <h3 className="font-bold text-gray-700">দেনার খাতা (আমি কাকে কত দেব)</h3>
-        <button onClick={() => openModal("creditor", { id: "", name: "", kind: "Supplier", opening: "" })} className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><PlusCircle size={14} /> নতুন নাম</button>
+        <h3 className="font-bold text-gray-700">Payable List (Who I Have to Pay)</h3>
+        <button onClick={() => openModal("creditor", { id: "", name: "", kind: "Supplier", opening: "" })} className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><PlusCircle size={14} /> New Name</button>
       </div>
-      {creditorInfo.length === 0 && <p className="text-sm text-gray-500 mb-4">এখনো কোনো পাওনাদার বা লোন যোগ করা হয়নি।</p>}
+      {creditorInfo.length === 0 && <p className="text-sm text-gray-500 mb-4">No payable or loan added yet.</p>}
       <div className="space-y-2 mb-6">
         {creditorInfo.map(c => {
           const isOpen = openCreditor === c.id;
@@ -402,10 +402,10 @@ export default function DailyReportPage() {
               <div className="p-3 flex justify-between items-start">
                 <div>
                   <p className="font-bold text-brand-navy">{c.name}</p>
-                  <p className="text-xs text-gray-500">{KINDS[c.kind] || "অন্যান্য"}</p>
+                  <p className="text-xs text-gray-500">{KINDS[c.kind] || "Other"}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] text-gray-500">বাকি</p>
+                  <p className="text-[11px] text-gray-500">Due</p>
                   <p className={`font-bold text-lg ${c.balance > 0 ? "text-red-600" : "text-green-600"}`}>{money(c.balance)}</p>
                   <div className="flex gap-1 justify-end mt-1">
                     <button onClick={() => openModal("creditor", { id: c.id, name: c.name, kind: c.kind || "Supplier", opening: "" })} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={13} /></button>
@@ -414,19 +414,19 @@ export default function DailyReportPage() {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 px-3 pb-3">
-                <button onClick={() => openModal("debt", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "" })} className="bg-orange-500 text-white py-2 rounded-lg text-sm font-bold">+ দেনা বাড়ল</button>
-                <button onClick={() => openModal("pay", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "", shop: shops[0]?.name || "" })} className="bg-green-600 text-white py-2 rounded-lg text-sm font-bold">শোধ করলাম</button>
+                <button onClick={() => openModal("debt", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "" })} className="bg-orange-500 text-white py-2 rounded-lg text-sm font-bold">+ Add Payable</button>
+                <button onClick={() => openModal("pay", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "", shop: shops[0]?.name || "" })} className="bg-green-600 text-white py-2 rounded-lg text-sm font-bold">I Paid</button>
               </div>
               <button onClick={() => setOpenCreditor(isOpen ? "" : c.id)} className="w-full border-t py-2 text-xs text-gray-600 flex items-center justify-center gap-1">
-                {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} হিসাব দেখুন ({c.entries.length})
+                {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} View Details ({c.entries.length})
               </button>
               {isOpen && (
                 <div className="bg-gray-50 p-3 space-y-2">
-                  {c.entries.length === 0 && <p className="text-xs text-gray-500 text-center">কোনো এন্ট্রি নেই।</p>}
+                  {c.entries.length === 0 && <p className="text-xs text-gray-500 text-center">No entries.</p>}
                   {c.entries.map(en => (
                     <div key={en.id} className="bg-white border rounded p-2 flex justify-between items-start gap-2">
                       <div>
-                        <p className={`text-xs font-bold ${en.type === "PaidOut" ? "text-green-600" : "text-red-600"}`}>{en.type === "PaidOut" ? `শোধ (${en.shop})` : "দেনা বাড়ল"} • {new Date(en.date).toLocaleDateString("en-GB")}</p>
+                        <p className={`text-xs font-bold ${en.type === "PaidOut" ? "text-green-600" : "text-red-600"}`}>{en.type === "PaidOut" ? `Paid (${en.shop})` : "Payable Added"} • {new Date(en.date).toLocaleDateString("en-GB")}</p>
                         {en.note && <p className="text-xs text-gray-600">{en.note}</p>}
                       </div>
                       <div className="text-right shrink-0">
@@ -445,7 +445,7 @@ export default function DailyReportPage() {
         })}
       </div>
 
-      {/* ফর্ম */}
+      {/* */}
       {modal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto">
@@ -453,31 +453,31 @@ export default function DailyReportPage() {
             <form onSubmit={handleModalSave} className="space-y-3">
               {modal === "creditor" && (
                 <>
-                  <div><label className="text-xs font-medium">নাম (কাকে দেব)</label><input required className="w-full border p-2 rounded" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">Name (who to pay)</label><input required className="w-full border p-2 rounded" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
                   <div>
-                    <label className="text-xs font-medium">ধরন</label>
+                    <label className="text-xs font-medium">Type</label>
                     <select className="w-full border p-2 rounded" value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}>
                       {Object.keys(KINDS).map(k => <option key={k} value={k}>{KINDS[k]}</option>)}
                     </select>
                   </div>
-                  {!form.id && <div><label className="text-xs font-medium">এখন পর্যন্ত কত বাকি (৳) - না থাকলে ফাঁকা রাখুন</label><input type="number" step="any" className="w-full border p-2 rounded" value={form.opening} onChange={e => setForm({ ...form, opening: e.target.value })} /></div>}
+                  {!form.id && <div><label className="text-xs font-medium">Due amount so far (৳) - leave blank if none</label><input type="number" step="any" className="w-full border p-2 rounded" value={form.opening} onChange={e => setForm({ ...form, opening: e.target.value })} /></div>}
                 </>
               )}
 
               {(modal === "debt" || modal === "pay" || modal === "edit") && (
                 <>
-                  <div><label className="text-xs font-medium">তারিখ</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
                   {modal === "pay" && (
                     <div>
-                      <label className="text-xs font-medium">কোন দোকান থেকে দিলেন</label>
+                      <label className="text-xs font-medium">Paid from which shop</label>
                       <select className="w-full border p-2 rounded" value={form.shop} onChange={e => setForm({ ...form, shop: e.target.value })}>
                         {shops.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
                       </select>
                     </div>
                   )}
-                  {modal === "edit" && form.type === "PaidOut" && <p className="text-xs text-gray-500">দোকান: {form.shop}</p>}
-                  <div><label className="text-xs font-medium">টাকা (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
-                  <div><label className="text-xs font-medium">নোট (না লিখলেও চলবে)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
+                  {modal === "edit" && form.type === "PaidOut" && <p className="text-xs text-gray-500">Shop: {form.shop}</p>}
+                  <div><label className="text-xs font-medium">Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">Note (optional)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
                 </>
               )}
 

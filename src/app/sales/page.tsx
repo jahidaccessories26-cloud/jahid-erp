@@ -17,11 +17,11 @@ function SalesHistoryContent() {
   const [products, setProducts] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   
-  // এডিট স্টেট
+  // 
   const [editingSale, setEditingSale] = useState<any>(null);
   const [editData, setEditData] = useState({ title: "", qty: 0, price: 0, amount: 0, productId: "", oldQty: 0 });
 
-  // নতুন সেল স্টেট
+  // 
   const [showAddSale, setShowAddSale] = useState(false);
   const [newSaleData, setNewSaleData] = useState({ productId: "", productName: "", qty: "", salePrice: "", amount: "", costPrice: 0 });
   const [prodSearch, setProdSearch] = useState("");
@@ -43,7 +43,7 @@ function SalesHistoryContent() {
     return () => { unsubSales(); unsubProducts(); };
   }, [shopName]);
 
-  // ✅ অটোমেটিক টোটাল টাকা হিসাব
+  // ✅ 
   useEffect(() => {
     const qty = Number(newSaleData.qty) || 0;
     const price = Number(newSaleData.salePrice) || 0;
@@ -62,9 +62,9 @@ function SalesHistoryContent() {
   const handleSaveNewSale = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      if (!newSaleData.productId) return alert("আগে লিস্ট থেকে প্রোডাক্ট সিলেক্ট করুন!");
+      if (!newSaleData.productId) return alert("Please select a product from the list first!");
       const prod = products.find(p => p.id === newSaleData.productId);
-      if (!prod || prod.stock < Number(newSaleData.qty)) return alert("স্টক পর্যাপ্ত নয়!");
+      if (!prod || prod.stock < Number(newSaleData.qty)) return alert("Not enough stock!");
       
       await updateDoc(doc(db, "shop_inventories", prod.id), { stock: increment(-Number(newSaleData.qty)) });
       await addDoc(collection(db, "shop_statements"), {
@@ -72,11 +72,11 @@ function SalesHistoryContent() {
       });
       
       setShowAddSale(false); setNewSaleData({ productId: "", productName: "", qty: "", salePrice: "", amount: "", costPrice: 0 }); setProdSearch(""); setShowList(false);
-      alert("নতুন সেল সেভ হয়েছে!");
-    } catch (error) { alert("সমস্যা হয়েছে!"); }
+      alert("New sale saved!");
+    } catch (error) { alert("Something went wrong!"); }
   };
 
-  // সেলের প্রোডাক্ট খুঁজে বের করা (পুরনো সেলে productId না থাকলে নাম দিয়ে মিলানো হয়)
+  // ( productId )
   const findProductId = (sale: any) => {
     if (sale.productId) return sale.productId;
     const matches = products.filter(p => p.productName === sale.title);
@@ -95,36 +95,36 @@ function SalesHistoryContent() {
       if (diff !== 0) {
         if (editData.productId) {
           const prod = products.find(p => p.id === editData.productId);
-          if (diff > 0 && (!prod || prod.stock < diff)) return alert("স্টক পর্যাপ্ত নয়!");
+          if (diff > 0 && (!prod || prod.stock < diff)) return alert("Not enough stock!");
           await updateDoc(doc(db, "shop_inventories", editData.productId), { stock: increment(-diff) });
         } else {
-          if (!window.confirm("এই পুরনো সেলের প্রোডাক্ট খুঁজে পাওয়া যায়নি, তাই স্টক বদলাবে না। তবুও আপডেট করবেন?")) return;
+          if (!window.confirm("Product for this old sale was not found, so stock will not change. Update anyway?")) return;
         }
       }
       await updateDoc(doc(db, "shop_statements", editingSale.id), {
         title: editData.title, qty: Number(editData.qty), price: Number(editData.price), amount: Number(editData.amount),
         ...(editData.productId ? { productId: editData.productId } : {})
       });
-      setEditingSale(null); alert("আপডেট হয়েছে!");
-    } catch (error) { alert("সমস্যা হয়েছে!"); }
+      setEditingSale(null); alert("Updated!");
+    } catch (error) { alert("Something went wrong!"); }
   };
 
   const handleDelete = async (sale: any) => {
     const pid = findProductId(sale);
     const msg = pid
-      ? "এই সেল ডিলিট করলে স্টক ফেরত আসবে। নিশ্চিত?"
-      : "এই পুরনো সেলের প্রোডাক্ট খুঁজে পাওয়া যায়নি, তাই স্টক ফেরত আসবে না। তবুও ডিলিট করবেন?";
+      ? "If you delete this sale, stock will come back. Are you sure?"
+      : "Product for this old sale was not found, so stock will not come back. Delete anyway?";
     if (!window.confirm(msg)) return;
     try {
       if (pid) {
         await updateDoc(doc(db, "shop_inventories", pid), { stock: increment(Number(sale.qty || 0)) });
       }
       await deleteDoc(doc(db, "shop_statements", sale.id));
-    } catch (error) { alert("সমস্যা হয়েছে!"); }
+    } catch (error) { alert("Something went wrong!"); }
   };
 
   const handleShare = () => {
-    if (filteredSales.length === 0) return alert("ডেটা নেই!");
+    if (filteredSales.length === 0) return alert("No data!");
     const doc = new jsPDF();
     doc.text(`Sales History - ${shopName}`, 14, 15);
     const tableData = filteredSales.map(s => [new Date(s.date).toLocaleDateString(), s.title, s.qty || "-", s.price || "-", `৳${s.amount}`]);
@@ -161,10 +161,10 @@ function SalesHistoryContent() {
         <input type="text" placeholder="Search..." className="outline-none text-sm w-full" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
       </div>
 
-      {/* মোবাইল ফ্রেন্ডলি কার্ড ডিজাইন */}
+      {/* */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="md:hidden p-3 space-y-3 bg-gray-50">
-          {filteredSales.length === 0 && <p className="text-center py-4 text-gray-500">কোনো লেনদেন নেই।</p>}
+          {filteredSales.length === 0 && <p className="text-center py-4 text-gray-500">No transactions.</p>}
           {filteredSales.map(sale => (
             <div key={sale.id} className="bg-white p-3 rounded-lg border shadow-sm">
               <div className="flex justify-between items-start border-b pb-2 mb-2">
@@ -185,13 +185,13 @@ function SalesHistoryContent() {
           ))}
         </div>
 
-        {/* ডেস্কটপ টেবিল */}
+        {/* */}
         <table className="w-full text-left text-sm hidden md:table">
           <thead className="bg-brand-navy text-white">
             <tr><th className="px-3 py-3">Date</th><th className="px-3 py-3">Product</th><th className="px-3 py-3 text-center">Qty</th><th className="px-3 py-3 text-right">Price</th><th className="px-3 py-3 text-right">Total</th><th className="px-3 py-3 text-center">Action</th></tr>
           </thead>
           <tbody>
-            {filteredSales.length === 0 && <tr><td colSpan={6} className="text-center py-4 text-gray-500">কোনো লেনদেন নেই।</td></tr>}
+            {filteredSales.length === 0 && <tr><td colSpan={6} className="text-center py-4 text-gray-500">No transactions.</td></tr>}
             {filteredSales.map(sale => (
               <tr key={sale.id} className="border-b last:border-0 hover:bg-gray-50">
                 <td className="px-3 py-3">{new Date(sale.date).toLocaleDateString()}</td>
@@ -209,7 +209,7 @@ function SalesHistoryContent() {
         </table>
       </div>
 
-      {/* নতুন সেল করার মডাল */}
+      {/* */}
       {showAddSale && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto">
@@ -245,10 +245,10 @@ function SalesHistoryContent() {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-gray-700">Sale Price (৳)</label>
-                  <input required type="number" step="any" placeholder="বিক্রির দাম" className="w-full border p-2 rounded" value={newSaleData.salePrice} onChange={e => setNewSaleData({...newSaleData, salePrice: e.target.value})} />
+                  <input required type="number" step="any" placeholder="Sale price" className="w-full border p-2 rounded" value={newSaleData.salePrice} onChange={e => setNewSaleData({...newSaleData, salePrice: e.target.value})} />
                   {newSaleData.productId && (
                     <p className={`text-[11px] mt-1 ${Number(newSaleData.salePrice) > 0 && Number(newSaleData.salePrice) < Number(newSaleData.costPrice) ? "text-red-600 font-bold" : "text-gray-500"}`}>
-                      কেনা দাম: ৳{newSaleData.costPrice}{Number(newSaleData.salePrice) > 0 && Number(newSaleData.salePrice) < Number(newSaleData.costPrice) ? " — কেনা দামের চেয়ে কম, লস হবে!" : ""}
+                      Cost price: ৳{newSaleData.costPrice}{Number(newSaleData.salePrice) > 0 && Number(newSaleData.salePrice) < Number(newSaleData.costPrice) ? " — Below cost price, you will lose money!" : ""}
                     </p>
                   )}
                 </div>
@@ -267,7 +267,7 @@ function SalesHistoryContent() {
         </div>
       )}
 
-      {/* এডিট মডাল */}
+      {/* */}
       {editingSale && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm">

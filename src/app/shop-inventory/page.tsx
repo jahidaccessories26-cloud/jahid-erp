@@ -19,14 +19,14 @@ export default function ShopInventoryPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
 
-  // ড্যাশবোর্ডের লিংক থেকে আসা দোকানের নাম (?shop=...)
+  // (?shop=...)
   const [paramShop] = useState(() => typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("shop") || "") : "");
   useEffect(() => { if (paramShop === "Warehouse") router.replace("/warehouse"); }, [paramShop]);
 
   const [editingItem, setEditingItem] = useState<any>(null);
   const [editData, setEditData] = useState({ productName: "", category: "", size: "", color: "", stock: 0, costPrice: 0, salePrice: 0 });
 
-  // ইউজার চেক
+  // 
   useEffect(() => {
     const unsubAuth = auth.onAuthStateChanged(async (user) => {
       if (user && user.email) {
@@ -44,7 +44,7 @@ export default function ShopInventoryPage() {
     return () => unsubAuth();
   }, []);
 
-  // ডেটা লোড
+  // 
   useEffect(() => {
     const unsubShops = onSnapshot(query(collection(db, "shops")), (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -83,22 +83,22 @@ export default function ShopInventoryPage() {
       return { ...item, itemValue };
     });
 
-  // ✅ আপডেট করা PDF ডাউনলোড ফাংশন (দাম ও টোটাল ভ্যালু সহ)
+  // ✅ PDF ( )
   const downloadPDF = async () => {
     if (displayList.length === 0) {
-      alert("ডাউনলোড করার জন্য কোনো ডেটা নেই!");
+      alert("No data to download!");
       return;
     }
     const doc = new jsPDF();
     
-    // টাইটেল ও সারসংক্ষেপ
+    // 
     doc.setFontSize(16);
     doc.text(`Stock Report - ${selectedShop}`, 14, 15);
     doc.setFontSize(10);
     doc.text(`Total Items: ${displayList.reduce((sum, item) => sum + (item.stock || 0), 0)} pcs`, 14, 22);
     doc.text(`Total Value: BDT ${totalStockValue.toLocaleString('en-IN')}`, 14, 28);
 
-    // টেবিল ডেটা তৈরি (নাম, সাইজ, কালার, স্টক, দাম, মোট দাম)
+    // (, , , , , )
     const tableData = displayList.map(item => [
       item.productName, 
       item.size === "Unknown" ? "-" : (item.size || "-"), 
@@ -108,7 +108,7 @@ export default function ShopInventoryPage() {
       `BDT ${item.itemValue.toLocaleString('en-IN')}`
     ]);
 
-    // টেবিল তৈরি
+    // 
     autoTable(doc, {
       head: [['Product', 'Size', 'Color', 'Stock', 'Rate', 'Total Value']],
       body: tableData,
@@ -129,9 +129,9 @@ export default function ShopInventoryPage() {
     }
   };
 
-  // ✅ Excel (CSV) ফাংশন (দাম ও টোটাল ভ্যালু সহ)
+  // ✅ Excel (CSV) ( )
   const downloadCSV = () => {
-    if (displayList.length === 0) { alert("ডাউনলোড করার জন্য কোনো ডেটা নেই!"); return; }
+    if (displayList.length === 0) { alert("No data to download!"); return; }
     let csvContent = "Product,Size,Color,Stock,Rate,Total Value\n";
     displayList.forEach(item => {
       const size = (item.size === "Unknown" ? "-" : (item.size || "-")).replace(/,/g, " ");
@@ -170,25 +170,25 @@ export default function ShopInventoryPage() {
         productName: editData.productName, category: editData.category, size: editData.size, color: editData.color, stock: Number(editData.stock), costPrice: Number(editData.costPrice), salePrice: Number(editData.salePrice || 0)
       });
       setEditingItem(null);
-      alert("Success: প্রোডাক্ট আপডেট হয়েছে!");
-    } catch (error) { alert("আপডেট করতে সমস্যা হয়েছে!"); }
+      alert("Success: Product updated!");
+    } catch (error) { alert("Failed to update!"); }
   };
 
-  // তালিকা থেকেই সরাসরি বিক্রি দাম বসানো (ঘর থেকে বের হলেই সেভ হয়)
+  // ( )
   const quickSavePrice = async (item: any, value: string) => {
     const newPrice = Number(value || 0);
     if (newPrice === Number(item.salePrice || 0)) return;
     try {
       await updateDoc(doc(db, "shop_inventories", item.id), { salePrice: newPrice });
-    } catch (error) { alert("বিক্রি দাম সেভ করতে সমস্যা হয়েছে!"); }
+    } catch (error) { alert("Failed to save sale price!"); }
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (window.confirm(`আপনি কি নিশ্চিত "${name}" দোকানের স্টক থেকে ডিলিট করতে চান?`)) {
+    if (window.confirm(`Are you sure you want to delete "${name}" from shop stock?`)) {
       try {
         await deleteDoc(doc(db, "shop_inventories", id));
-        alert("Success: ডিলিট হয়েছে!");
-      } catch (error) { alert("ডিলিট করতে সমস্যা হয়েছে!"); }
+        alert("Success: Deleted!");
+      } catch (error) { alert("Failed to delete!"); }
     }
   };
 
@@ -199,7 +199,7 @@ export default function ShopInventoryPage() {
           <button onClick={() => router.push("/admin")} className="bg-gray-100 p-2 rounded-lg hover:bg-gray-200 transition">
             <ArrowLeft size={20} className="text-gray-600" />
           </button>
-          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Shop Inventory</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Shop Stock</h2>
         </div>
         
         <div className="flex gap-2 w-full md:w-auto">
@@ -259,16 +259,16 @@ export default function ShopInventoryPage() {
               </tr>
             </thead>
             <tbody>
-              {displayList.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-500">কোনো প্রোডাক্ট পাওয়া যায়নি।</td></tr>}
+              {displayList.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-500">No product found.</td></tr>}
               {displayList.map((item, index) => (
                 <tr key={index} className="border-b last:border-0 hover:bg-gray-50">
                   <td className="px-3 py-3">
                     <div className="font-bold text-brand-navy text-xs md:text-sm">{item.productName}</div>
                     <div className="text-[10px] text-gray-500 mb-1">{item.category}</div>
                     <div className="flex items-center gap-1 text-[10px] text-gray-500 mb-1">
-                      <span>কেনা ৳{item.costPrice || 0}</span>
-                      <span>• বিক্রি ৳</span>
-                      <input key={`${item.id}_${item.salePrice || 0}`} type="number" step="any" inputMode="decimal" placeholder="দাম" defaultValue={item.salePrice || ""} onBlur={(e) => quickSavePrice(item, e.target.value)} className="w-16 border rounded px-1 py-0.5 text-[11px] font-bold text-green-700" />
+                      <span>Cost ৳{item.costPrice || 0}</span>
+                      <span>• Sale ৳</span>
+                      <input key={`${item.id}_${item.salePrice || 0}`} type="number" step="any" inputMode="decimal" placeholder="Price" defaultValue={item.salePrice || ""} onBlur={(e) => quickSavePrice(item, e.target.value)} className="w-16 border rounded px-1 py-0.5 text-[11px] font-bold text-green-700" />
                     </div>
                     <div className="text-[10px] text-gray-700 bg-gray-100 inline-block px-1.5 py-0.5 rounded">
                       {item.size && item.size !== "Unknown" ? item.size : ""} 
@@ -326,12 +326,12 @@ export default function ShopInventoryPage() {
                   <input required type="number" step="any" className="w-full border p-2 rounded-lg text-lg font-bold" value={editData.stock} onChange={(e) => setEditData({...editData, stock: Number(e.target.value)})} />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">কেনা দাম (৳)</label>
+                  <label className="block text-xs font-medium mb-1">Cost Price (Tk)</label>
                   <input required type="number" step="any" className="w-full border p-2 rounded-lg text-sm" value={editData.costPrice} onChange={(e) => setEditData({...editData, costPrice: Number(e.target.value)})} />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">বিক্রি দাম (৳) — বিক্রির সময় এই দাম বসবে</label>
+                <label className="block text-xs font-medium mb-1">Sale Price (Tk) - used at sale time</label>
                 <input type="number" step="any" className="w-full border p-2 rounded-lg text-lg font-bold text-green-600" value={editData.salePrice} onChange={(e) => setEditData({...editData, salePrice: Number(e.target.value)})} />
               </div>
 

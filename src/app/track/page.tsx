@@ -7,7 +7,7 @@ import { CheckCircle, XCircle, Clock, Factory, UserCheck, User, ShieldCheck, Pho
 
 function TrackContent() {
   const searchParams = useSearchParams();
-  const id = searchParams.get("id"); // URL থেকে ?id=xxxxx নেওয়া হচ্ছে
+  const id = searchParams.get("id"); // URL ?id=xxxxx 
   
   const [sample, setSample] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -197,7 +197,7 @@ function TrackContent() {
   );
 }
 
-// Suspense দিয়ে র‍্যাপ করা হলো যাতে Next.js বিল্ড এরর না দেয়
+// Suspense ‍ Next.js 
 export default function TrackSamplePage() {
   return (
     <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-bold text-brand-navy">Loading...</div>}>

@@ -9,7 +9,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ফর্মের ঘর বড় ও পরিষ্কার — মোবাইলে চাপতে সুবিধা */
+/* — */
 input, select, textarea {
   font-size: 16px;
 }
@@ -19,8 +19,47 @@ input:focus, select:focus, textarea:focus {
   border-color: #C9A227;
 }
 
-/* টেবিল পড়তে সহজ */
+/* */
 table { border-collapse: collapse; }
 th { font-size: 13px; letter-spacing: 0.01em; }
 td { font-size: 14.5px; }
 tbody tr:hover { background: rgba(31, 45, 92, 0.04); }
+
+/* ===== : ===== */
+/* , , — */
+main .bg-white {
+  border: 1px solid #E8E1CF;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(31,45,92,.06);
+}
+main .bg-gray-50, main .bg-green-50, main .bg-blue-50, main .bg-red-50,
+main .bg-yellow-50, main .bg-orange-50, main .bg-purple-50, main .bg-teal-50 {
+  border: 1px solid #EFE9D8;
+  border-radius: 12px;
+}
+main button, main a { border-radius: 10px; }
+main input, main select, main textarea {
+  border: 1px solid #D9D2BE;
+  border-radius: 10px;
+  background: #FFFDF7;
+  padding: 9px 11px;
+}
+main table { width: 100%; background: #fff; }
+main thead th {
+  background: #1F2D5C; color: #fff; font-weight: 700;
+  padding-top: 10px; padding-bottom: 10px; white-space: nowrap;
+}
+main tbody td { padding-top: 9px; padding-bottom: 9px; border-bottom: 1px solid #F0EAD9; }
+main h2, main h3 { color: #1F2D5C; }
+
+/* : , */
+.ledger { background:#fff; border:1px solid #E8E1CF; border-radius:16px; overflow:hidden; box-shadow:0 1px 3px rgba(31,45,92,.06); }
+.ledger-head { background:#1F2D5C; color:#fff; padding:12px 16px; font-weight:800; font-size:17px; display:flex; justify-content:space-between; align-items:center; }
+.ledger-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid #F0EAD9; font-size:16px; }
+.ledger-row:last-child { border-bottom:none; }
+.ledger-row .amt { font-weight:800; font-size:19px; white-space:nowrap; font-variant-numeric: tabular-nums; }
+.ledger-total { background:#FBF6E3; border-top:2px solid #C9A227; }
+.ledger-total .amt { font-size:23px; color:#1F2D5C; }
+.plus { color:#15803d; } .minus { color:#dc2626; }
+.big-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:18px 10px; border-radius:16px; font-weight:800; font-size:17px; color:#fff; box-shadow:0 2px 6px rgba(31,45,92,.18); }
+.big-btn:active { transform: scale(.98); }

@@ -14,7 +14,7 @@ const dayKey = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-// সংখ্যা না আসা পর্যন্ত ঝিমিয়ে থাকা ধূসর বক্স দেখায়
+// Grey pulse box until the number loads
 function Num({ value, className = "" }: { value: any; className?: string }) {
   if (value === undefined || value === null) {
     return <span className="inline-block w-20 h-5 bg-gray-200 rounded animate-pulse align-middle" />;
@@ -48,7 +48,7 @@ export default function HomePage() {
   const ready = useRef<any>({});
 
   useEffect(() => {
-    // আগের বার যা দেখা গিয়েছিল, সেটা সাথে সাথে দেখানো হয়
+    // Show last seen values instantly
     try {
       const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
       if (c) setCache(c);
@@ -75,7 +75,7 @@ export default function HomePage() {
     return () => subs.forEach(u => u());
   }, []);
 
-  // ---------- সংখ্যা হিসাব ----------
+  // ---------- Calculations ----------
   const live: any = { warehouse: { value: 0, count: 0 }, shops: {} };
   products.forEach(p => (p.variations || []).forEach((v: any) => {
     live.warehouse.value += Number(v.stock || 0) * Number(v.costPrice || 0);
@@ -86,7 +86,7 @@ export default function HomePage() {
   todayStatements.forEach(s => { const r = live.shops[s.shop]; if (r && s.type === "Sale") r.sales += Number(s.amount || 0); });
   todayParty.forEach(t => { const r = live.shops[t.shop]; if (r && t.type === "Delivery") r.party += Number(t.amount || 0); });
 
-  // সব তথ্য এলে সেটা ফোনে জমা রাখা হয়, পরের বার দ্রুত দেখানোর জন্য
+  // Cache fresh data on the phone for a fast next load
   useEffect(() => {
     if (!fresh) return;
     try {
@@ -101,11 +101,11 @@ export default function HomePage() {
   const shopStat = (name: string) => {
     const r = src?.shops?.[name];
     if (!r) return {};
-    // পুরনো দিনের বিক্রির সংখ্যা নতুন দিনে দেখানো হয় না
+    // Do not show a previous day's sales on a new day
     return fresh || sameDay ? r : { stock: r.stock };
   };
 
-  // মালিকের এক নজরের সংখ্যা
+  // Owner's at-a-glance numbers
   const partyDue = allParty.filter(t => t.type === "Delivery").reduce((a, t) => a + Number(t.amount || 0), 0)
     - allParty.filter(t => t.type === "Payment").reduce((a, t) => a + Number(t.amount || 0), 0);
   const todaySalesTotal = Object.values(live.shops).reduce((a: number, r: any) => a + Number(r.sales || 0) + Number(r.party || 0), 0);
@@ -113,7 +113,7 @@ export default function HomePage() {
   const sampleByShop = (name: string) => samples.filter(x => x.shop === name && !["Approved", "Rejected"].includes(x.currentStatus)).length;
 
   let dateLabel = "";
-  try { dateLabel = new Date().toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long" }); } catch (e) {}
+  try { dateLabel = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); } catch (e) {}
 
   return (
     <div className="max-w-5xl mx-auto p-4 pb-10">
@@ -122,82 +122,82 @@ export default function HomePage() {
         <h1 className="text-2xl font-bold text-brand-navy">Welcome, Jahid</h1>
         {!fresh && (
           <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-            <span className="inline-block w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span> তথ্য আপডেট হচ্ছে...
+            <span className="inline-block w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span> Updating...
           </p>
         )}
       </div>
 
-      {/* মালিকের জন্য: দৈনিক মোট হিসাব ও মাল কেনা */}
+      {/* Owner: daily report and purchase */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
         <div onClick={() => router.push("/daily-report")} className="bg-brand-navy text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
           <div className="bg-white/15 p-3 rounded-xl"><Wallet size={24} /></div>
           <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">দৈনিক মোট হিসাব</h2>
-            <p className="text-xs text-white/70">লাভ-লস, মালের দাম, পার্টির পাওনা, আমার দেনা</p>
+            <h2 className="font-bold text-lg leading-tight">Daily Report</h2>
+            <p className="text-xs text-white/70">Profit/Loss, stock value, party due, my payable</p>
           </div>
           <ArrowRight size={20} className="text-white/70" />
         </div>
         <div onClick={() => router.push("/purchase")} className="bg-emerald-700 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
           <div className="bg-white/15 p-3 rounded-xl"><Factory size={24} /></div>
           <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">মাল কেনা</h2>
-            <p className="text-xs text-white/70">লোকাল থেকে কেনা, ফ্যাক্টরিতে অর্ডার, মাল পাওয়া</p>
+            <h2 className="font-bold text-lg leading-tight">Purchase</h2>
+            <p className="text-xs text-white/70">Local purchase, factory order, goods received</p>
           </div>
           <ArrowRight size={20} className="text-white/70" />
         </div>
       </div>
 
-      {/* এক নজরে */}
+      {/* At a glance */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <div onClick={() => router.push("/buyer-statement")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
-          <div className="flex items-center gap-2 text-red-600 mb-1"><Users size={18} /><p className="text-xs font-bold text-gray-500">মোট পার্টি বাকি</p></div>
+          <div className="flex items-center gap-2 text-red-600 mb-1"><Users size={18} /><p className="text-xs font-bold text-gray-500">Total Party Due</p></div>
           <p className="text-xl md:text-2xl font-bold text-red-600">{money(partyDue)}</p>
-          <p className="text-[11px] text-gray-400 mt-0.5">সব পার্টি মিলিয়ে পাওনা</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">Receivable from all parties</p>
         </div>
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-          <div className="flex items-center gap-2 text-green-600 mb-1"><TrendingUp size={18} /><p className="text-xs font-bold text-gray-500">আজ মোট বিক্রি</p></div>
+          <div className="flex items-center gap-2 text-green-600 mb-1"><TrendingUp size={18} /><p className="text-xs font-bold text-gray-500">Today's Total Sale</p></div>
           <p className="text-xl md:text-2xl font-bold text-green-700">{fresh ? money(todaySalesTotal) : "…"}</p>
-          <p className="text-[11px] text-gray-400 mt-0.5">দুই দোকান: লোকাল + পার্টি বিল</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">Two shops: local + party bill</p>
         </div>
         <div onClick={() => router.push("/samples")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
-          <div className="flex items-center gap-2 text-brand-navy mb-1"><Box size={18} /><p className="text-xs font-bold text-gray-500">চলমান স্যাম্পল</p></div>
-          <p className="text-xl md:text-2xl font-bold text-brand-navy">{sampleRunning}টি</p>
-          <p className="text-[11px] text-gray-400 mt-0.5">{shopList.map((sh: any) => `${sh.name}: ${sampleByShop(sh.name)}`).join(" · ") || "দুই দোকান মিলিয়ে"}</p>
+          <div className="flex items-center gap-2 text-brand-navy mb-1"><Box size={18} /><p className="text-xs font-bold text-gray-500">Running Samples</p></div>
+          <p className="text-xl md:text-2xl font-bold text-brand-navy">{sampleRunning}</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">{shopList.map((sh: any) => `${sh.name}: ${sampleByShop(sh.name)}`).join(" · ") || "Both shops together"}</p>
         </div>
         <div onClick={() => router.push("/warehouse")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
-          <div className="flex items-center gap-2 text-[#9A7B1E] mb-1"><Package size={18} /><p className="text-xs font-bold text-gray-500">ওয়্যারহাউস মাল</p></div>
+          <div className="flex items-center gap-2 text-[#9A7B1E] mb-1"><Package size={18} /><p className="text-xs font-bold text-gray-500">Warehouse Stock</p></div>
           <p className="text-xl md:text-2xl font-bold text-brand-navy"><Num value={wh?.value} /></p>
-          <p className="text-[11px] text-gray-400 mt-0.5">{wh ? `${wh.count} আইটেম (সাইজ/রঙসহ)` : "লোড হচ্ছে"}</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">{wh ? `${wh.count} items (with size/colour)` : "Loading..."}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* ওয়্যারহাউস কার্ড */}
+        {/* Warehouse card */}
         <div onClick={() => router.push("/shop-dashboard?shop=Warehouse")} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition">
           <div className="bg-brand-navy text-white p-4 flex items-center gap-3">
             <div className="bg-white/15 p-3 rounded-xl"><Package size={24} /></div>
             <div>
               <h2 className="font-bold text-lg leading-tight">Warehouse</h2>
-              <p className="text-xs text-white/70">মেইন স্টোর</p>
+              <p className="text-xs text-white/70">Main Store</p>
             </div>
           </div>
           <div className="p-4 space-y-3">
             <div className="bg-gray-50 rounded-xl p-3">
-              <p className="text-xs text-gray-500">মোট মালের দাম</p>
+              <p className="text-xs text-gray-500">Total Stock Value</p>
               <p className="text-xl font-bold text-brand-navy"><Num value={wh?.value} /></p>
             </div>
             <div className="flex justify-between items-center text-sm px-1">
-              <span className="text-gray-500">আইটেম (সাইজ/রঙসহ)</span>
+              <span className="text-gray-500">Items (with size/colour)</span>
               <b className="text-brand-navy">{wh ? wh.count : "…"}</b>
             </div>
           </div>
-          <div className="border-t px-4 py-2 text-sm font-bold text-brand-navy flex justify-between items-center">খুলুন <ArrowRight size={16} /></div>
+          <div className="border-t px-4 py-2 text-sm font-bold text-brand-navy flex justify-between items-center">Open <ArrowRight size={16} /></div>
         </div>
 
-        {/* লোড হওয়ার সময় ফাঁকা কার্ড */}
+        {/* Skeleton cards while loading */}
         {shopList.length === 0 && !fresh && (<><SkeletonCard /><SkeletonCard /></>)}
 
-        {/* দোকানের কার্ড */}
+        {/* Shop cards */}
         {shopList.map((shop: any) => {
           const st: any = shopStat(shop.name);
           return (
@@ -206,30 +206,30 @@ export default function HomePage() {
                 <div className="bg-white/20 p-3 rounded-xl"><Store size={24} /></div>
                 <div>
                   <h2 className="font-bold text-lg leading-tight">{shop.name}</h2>
-                  <p className="text-xs text-white/80">দোকান</p>
+                  <p className="text-xs text-white/80">Shop</p>
                 </div>
               </div>
               <div className="p-4 space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-green-50 rounded-xl p-3">
-                    <p className="text-[11px] text-gray-500">আজকের লোকাল বিক্রি</p>
+                    <p className="text-[11px] text-gray-500">Today's Local Sale</p>
                     <p className="font-bold text-green-700"><Num value={st.sales} /></p>
                   </div>
                   <div className="bg-blue-50 rounded-xl p-3">
-                    <p className="text-[11px] text-gray-500">আজকের পার্টি বিল</p>
+                    <p className="text-[11px] text-gray-500">Today's Party Bill</p>
                     <p className="font-bold text-blue-700"><Num value={st.party} /></p>
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-xs text-gray-500">মালের দাম</span>
+                  <span className="text-xs text-gray-500">Stock Value</span>
                   <b className="text-brand-navy"><Num value={st.stock} /></b>
                 </div>
                 <div className="flex justify-between items-center text-sm px-1">
-                  <span className="text-gray-500 flex items-center gap-1"><Box size={14} /> চলমান স্যাম্পল</span>
-                  <b className="text-brand-navy">{sampleByShop(shop.name)}টি</b>
+                  <span className="text-gray-500 flex items-center gap-1"><Box size={14} /> Running Samples</span>
+                  <b className="text-brand-navy">{sampleByShop(shop.name)}</b>
                 </div>
               </div>
-              <div className="border-t px-4 py-2 text-sm font-bold text-green-700 flex justify-between items-center">খুলুন <ArrowRight size={16} /></div>
+              <div className="border-t px-4 py-2 text-sm font-bold text-green-700 flex justify-between items-center">Open <ArrowRight size={16} /></div>
             </div>
           );
         })}

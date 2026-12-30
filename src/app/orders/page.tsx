@@ -9,17 +9,17 @@ type ViewMode = "garments" | "buyers" | "orders";
 export default function CorporateOrdersPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("garments");
   
-  // ডেটা স্টেট
+  // 
   const [garments, setGarments] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [shops, setShops] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
 
-  // সিলেক্টেড স্টেট
+  // 
   const [selectedGarment, setSelectedGarment] = useState<string>("");
   const [selectedBuyer, setSelectedBuyer] = useState<string>("");
 
-  // ফর্ম স্টেট
+  // 
   const [showGarmentForm, setShowGarmentForm] = useState(false);
   const [newGarmentName, setNewGarmentName] = useState("");
   
@@ -33,14 +33,14 @@ export default function CorporateOrdersPage() {
   const [totalQuantity, setTotalQuantity] = useState<number>(0);
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   
-  // ডেলিভারি মডাল স্টেট
+  // 
   const [deliveryOrder, setDeliveryOrder] = useState<any>(null);
   const [deliverQty, setDeliverQty] = useState<number>(0);
   const [challanNo, setChallanNo] = useState("");
   
   const [message, setMessage] = useState("");
 
-  // ফায়ারবেস থেকে ডেটা আনা
+  // 
   useEffect(() => {
     const unsubGarments = onSnapshot(query(collection(db, "garments")), (snapshot) => {
       setGarments(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
@@ -60,7 +60,7 @@ export default function CorporateOrdersPage() {
     return () => { unsubGarments(); unsubOrders(); unsubShops(); unsubProducts(); };
   }, [selectedShop]);
 
-  // নতুন গার্মেন্টস তৈরি
+  // 
   const handleCreateGarment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newGarmentName) return;
@@ -72,13 +72,13 @@ export default function CorporateOrdersPage() {
       });
       setNewGarmentName("");
       setShowGarmentForm(false);
-      setMessage("Success: নতুন গার্মেন্টস যোগ হয়েছে!");
-    } catch (error) { setMessage("Error: গার্মেন্টস যোগ করতে সমস্যা হয়েছে!"); }
+      setMessage("Success: New garments added!");
+    } catch (error) { setMessage("Error: Could not add garments!"); }
   };
 
-  // গার্মেন্টস ডিলিট
+  // 
   const handleDeleteGarment = async (id: string, name: string) => {
-    if (window.confirm(`আপনি কি নিশ্চিত "${name}" গার্মেন্টসটি ডিলিট করতে চান?`)) {
+    if (window.confirm(`Are you sure you want to delete garments "${name}"?`)) {
       try {
         await deleteDoc(doc(db, "garments", id));
       } catch (error) { console.error(error); }
@@ -91,21 +91,21 @@ export default function CorporateOrdersPage() {
     setSelectedVarIndex(product && product.variations.length > 0 ? 0 : -1);
   };
 
-  // অর্ডার ফর্ম ওপেন করা
+  // 
   const openNewOrderForm = () => {
     setEditingOrder(null);
-    setBuyerName(selectedBuyer || ""); // যদি বায়ার পেজ থেকে আসে, তবে নাম অটো বসবে
+    setBuyerName(selectedBuyer || ""); // , 
     setSelectedProduct(null);
     setTotalQuantity(0);
-    setMessage(""); // পুরনো মেসেজ ক্লিয়ার
+    setMessage(""); // 
     setShowOrderForm(true);
   };
 
-  // অর্ডার সেভ (নতুন বা এডিট)
+  // ( )
   const handleSaveOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!buyerName || !selectedProduct || selectedVarIndex === -1 || totalQuantity <= 0) {
-      setMessage("Error: সব তথ্য সঠিকভাবে দিন।"); return;
+      setMessage("Error: Please give all information correctly."); return;
     }
 
     const variation = selectedProduct.variations[selectedVarIndex];
@@ -120,7 +120,7 @@ export default function CorporateOrdersPage() {
         await updateDoc(doc(db, "corporate_orders", editingOrder.id), {
           pending: totalQuantity - editingOrder.delivered
         });
-        setMessage("Success: অর্ডার আপডেট হয়েছে!");
+        setMessage("Success: Order updated!");
       } else {
         await addDoc(collection(db, "corporate_orders"), {
           garmentName: selectedGarment, buyerName, shop: selectedShop, 
@@ -129,20 +129,20 @@ export default function CorporateOrdersPage() {
           totalOrdered: totalQuantity, delivered: 0, pending: totalQuantity, 
           date: date, createdAt: new Date().toISOString()
         });
-        setMessage("Success: নতুন অর্ডার তৈরি হয়েছে!");
+        setMessage("Success: New order created!");
       }
       setShowOrderForm(false);
       setEditingOrder(null);
       setBuyerName(""); setSelectedProduct(null); setTotalQuantity(0);
       
-      // অর্ডার সেভ হলে অটোমেটিক "orders" ভিউতে নিয়ে যাবে (যাতে নতুন অর্ডারটা দেখা যায়)
+      // "orders" ( )
       setSelectedBuyer(buyerName); 
       setViewMode("orders");
       
-    } catch (error) { setMessage("Error: অর্ডার সেভ করতে সমস্যা হয়েছে!"); }
+    } catch (error) { setMessage("Error: Could not save order!"); }
   };
 
-  // অর্ডার এডিট করার জন্য ফর্ম খোলা
+  // Edit Order 
   const handleEditOrder = (order: any) => {
     setMessage("");
     setEditingOrder(order);
@@ -157,7 +157,7 @@ export default function CorporateOrdersPage() {
     setShowOrderForm(true);
   };
 
-  // ডেলিভারি মডাল
+  // 
   const openDeliveryModal = (order: any) => {
     setMessage("");
     setDeliveryOrder(order); setDeliverQty(0);
@@ -170,7 +170,7 @@ export default function CorporateOrdersPage() {
   const handleDelivery = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deliveryOrder || deliverQty <= 0) return;
-    if (deliverQty > deliveryOrder.pending) { setMessage("Error: বাকি থাকা অর্ডারের চেয়ে বেশি ডেলিভারি দেওয়া যাবে না!"); return; }
+    if (deliverQty > deliveryOrder.pending) { setMessage("Error: Cannot deliver more than the pending order!"); return; }
 
     try {
       const shopInvId = `${deliveryOrder.shop}_${deliveryOrder.productId}_${deliveryOrder.size}_${deliveryOrder.color}`;
@@ -178,7 +178,7 @@ export default function CorporateOrdersPage() {
       const shopInvSnap = await getDoc(shopInvRef);
 
       if (!shopInvSnap.exists() || shopInvSnap.data().stock < deliverQty) {
-        setMessage(`Error: ${deliveryOrder.shop}-এ পর্যাপ্ত স্টক নেই!`); return;
+        setMessage(`Error: Not enough stock at ${deliveryOrder.shop}!`); return;
       }
 
       await updateDoc(shopInvRef, { stock: increment(-deliverQty) });
@@ -190,19 +190,19 @@ export default function CorporateOrdersPage() {
         challanNo: challanNo, date: new Date().toISOString(), createdAt: new Date().toISOString()
       });
 
-      setMessage(`Success: ${deliverQty} পিস ডেলিভারি আপডেট হয়েছে! (Challan: ${challanNo})`);
+      setMessage(`Success: ${deliverQty} pcs delivery updated! (Challan: ${challanNo})`);
       setDeliveryOrder(null); setDeliverQty(0);
-    } catch (error) { setMessage("Error: ডেলিভারি আপডেট করতে সমস্যা হয়েছে!"); }
+    } catch (error) { setMessage("Error: Could not update delivery!"); }
   };
 
-  // ফিল্টার করা ডেটা
+  // 
   const filteredBuyers = Array.from(new Set(orders.filter(o => o.garmentName === selectedGarment).map(o => o.buyerName)));
   const filteredOrders = orders.filter(o => o.garmentName === selectedGarment && o.buyerName === selectedBuyer);
 
   return (
     <div className="max-w-6xl mx-auto">
       
-      {/* হেডার */}
+      {/* */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
@@ -217,7 +217,7 @@ export default function CorporateOrdersPage() {
           </h2>
         </div>
 
-        {/* অ্যাকশন বাটন */}
+        {/* */}
         {viewMode === "garments" && (
           <button onClick={() => { setShowGarmentForm(!showGarmentForm); setMessage(""); }} className="bg-brand-navy text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-navy/90 flex items-center gap-2">
             <PlusCircle size={18} /> New Garments
@@ -232,7 +232,7 @@ export default function CorporateOrdersPage() {
 
       {message && <div className={`p-4 mb-6 rounded-lg font-medium ${message.includes("Error") ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>{message}</div>}
 
-      {/* গার্মেন্টস ফর্ম */}
+      {/* */}
       {showGarmentForm && viewMode === "garments" && (
         <form onSubmit={handleCreateGarment} className="bg-white p-4 rounded-xl shadow-md border-t-4 border-brand-navy mb-6 flex gap-4">
           <input required placeholder="Enter Garments Name (e.g. Riddisha)" className="flex-1 border p-2 rounded-lg" value={newGarmentName} onChange={(e) => setNewGarmentName(e.target.value)} />
@@ -240,7 +240,7 @@ export default function CorporateOrdersPage() {
         </form>
       )}
 
-      {/* অর্ডার ফর্ম (সবার উপরে শো করবে) */}
+      {/* ( ) */}
       {showOrderForm && (
         <form onSubmit={handleSaveOrder} className="bg-white p-6 rounded-xl shadow-md border-t-4 border-brand-navy mb-8 animate-fade-in">
           <h3 className="text-lg font-bold mb-4 text-brand-navy">{editingOrder ? "Edit Order" : "Add New Order"}</h3>
@@ -285,10 +285,10 @@ export default function CorporateOrdersPage() {
         </form>
       )}
 
-      {/* গার্মেন্টস লিস্ট */}
+      {/* */}
       {viewMode === "garments" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {garments.length === 0 && <p className="text-gray-500">কোনো গার্মেন্টস নেই। নতুন যোগ করুন।</p>}
+          {garments.length === 0 && <p className="text-gray-500">No garments yet. Add a new one.</p>}
           {garments.map(g => {
             const garmentOrders = orders.filter(o => o.garmentName === g.name);
             const totalPending = garmentOrders.reduce((sum, o) => sum + o.pending, 0);
@@ -309,10 +309,10 @@ export default function CorporateOrdersPage() {
         </div>
       )}
 
-      {/* বায়ার লিস্ট */}
+      {/* */}
       {viewMode === "buyers" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {filteredBuyers.length === 0 && !showOrderForm && <p className="text-gray-500 col-span-3">এই গার্মেন্টসের অধীনে কোনো বায়ার নেই। নতুন অর্ডার যোগ করুন।</p>}
+          {filteredBuyers.length === 0 && !showOrderForm && <p className="text-gray-500 col-span-3">No buyer under this garments. Add a new order.</p>}
           {filteredBuyers.map(buyer => {
             const buyerOrders = orders.filter(o => o.garmentName === selectedGarment && o.buyerName === buyer);
             const totalPending = buyerOrders.reduce((sum, o) => sum + o.pending, 0);
@@ -328,7 +328,7 @@ export default function CorporateOrdersPage() {
         </div>
       )}
 
-      {/* অর্ডারের বিস্তারিত */}
+      {/* */}
       {viewMode === "orders" && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden animate-fade-in">
           <div className="overflow-x-auto">
@@ -344,7 +344,7 @@ export default function CorporateOrdersPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.length === 0 && <tr><td colSpan={6} className="text-center py-8 text-gray-500">কোনো অর্ডার নেই।</td></tr>}
+                {filteredOrders.length === 0 && <tr><td colSpan={6} className="text-center py-8 text-gray-500">No orders yet.</td></tr>}
                 {filteredOrders.map((order) => (
                   <tr key={order.id} className="border-b last:border-0 hover:bg-gray-50">
                     <td className="px-4 py-4 text-gray-500">{new Date(order.date).toLocaleDateString()}</td>
@@ -376,7 +376,7 @@ export default function CorporateOrdersPage() {
         </div>
       )}
 
-      {/* ডেলিভারি মডাল */}
+      {/* */}
       {deliveryOrder && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">

@@ -8,14 +8,14 @@ import { ArrowLeft, Edit, Trash2, Share2 } from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-// খরচের ধরন (স্ক্রিনে বাংলা, PDF-এ ইংরেজি)
-const CATEGORIES = { Rent: "ভাড়া", Salary: "বেতন", Utility: "বিদ্যুৎ/গ্যাস/পানি", Food: "নাস্তা/খাবার", Transport: "পরিবহন", Other: "অন্যান্য" };
+// Expense Type ( , PDF- )
+const CATEGORIES = { Rent: "Rent", Salary: "Salary", Utility: "Electricity/Gas/Water", Food: "Snacks/Food", Transport: "Transport", Other: "Other" };
 
 const TYPE_INFO = {
-  Expense: { label: "খরচ", color: "text-red-600", bg: "bg-red-50" },
-  PaidOut: { label: "পেমেন্ট দিয়েছি", color: "text-orange-600", bg: "bg-orange-50" },
-  Transfer: { label: "নিজস্ব ট্রান্সফার", color: "text-purple-600", bg: "bg-purple-50" },
-  Purchase: { label: "মাল কেনা", color: "text-blue-600", bg: "bg-blue-50" },
+  Expense: { label: "Expense", color: "text-red-600", bg: "bg-red-50" },
+  PaidOut: { label: "Payment", color: "text-orange-600", bg: "bg-orange-50" },
+  Transfer: { label: "Own Transfer", color: "text-purple-600", bg: "bg-purple-50" },
+  Purchase: { label: "Purchase", color: "text-blue-600", bg: "bg-blue-50" },
 };
 
 const toDateInput = (iso: string) => {
@@ -67,7 +67,7 @@ function ShopStatementContent() {
     return () => { u1(); u2(); u3(); };
   }, [shop]);
 
-  // দেনার খাতার নামগুলো (পাওনাদার/লোন), "পেমেন্ট দিলাম" ফর্মে বাছার জন্য
+  // (/), " " 
   useEffect(() => {
     const unsub = onSnapshot(query(collection(db, "shop_statements"), where("type", "==", "Creditor")), (snap) => {
       setCreditors(snap.docs.map(d => ({ id: d.id, ...d.data() })));
@@ -75,7 +75,7 @@ function ShopStatementContent() {
     return () => unsub();
   }, []);
 
-  // ---------- হিসাব ----------
+  // ---------- ----------
   const inPeriod = (iso: string) => {
     if (!iso) return false;
     const d = toDateInput(iso);
@@ -96,7 +96,7 @@ function ShopStatementContent() {
   const cashOut = sum(expenses) + sum(paidOuts) + sum(transfers) + sum(purchases);
   const net = cashIn - cashOut;
 
-  // ---------- লাভ-লস ----------
+  // ---------- - ----------
   const r2 = (n: number) => Math.round(n * 100) / 100;
   const invCost: any = {};
   shopInv.forEach(i => { invCost[i.id] = Number(i.costPrice || 0); });
@@ -123,7 +123,7 @@ function ShopStatementContent() {
     ? new Date(`${dayVal}T12:00:00`).toLocaleDateString("en-GB")
     : monthVal.split("-").reverse().join("/");
 
-  // ---------- এন্ট্রি সেভ / এডিট / ডিলিট ----------
+  // ---------- / / ----------
   const openNew = (type: string) => { setForm(emptyForm(type)); setIsEdit(false); setShowModal(true); };
 
   const openEdit = (st: any) => {
@@ -134,11 +134,11 @@ function ShopStatementContent() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const amount = Number(form.amount);
-    if (!(amount > 0)) return alert("টাকার পরিমাণ লিখুন!");
-    if (!form.date) return alert("তারিখ দিন!");
+    if (!(amount > 0)) return alert("Enter the amount!");
+    if (!form.date) return alert("Enter the date!");
     const title = form.title.trim();
-    if (form.type === "PaidOut" && !title) return alert("কাকে দিলেন তা লিখুন!");
-    if (form.type === "Transfer" && !title) return alert("কোন অ্যাকাউন্টে গেল তা লিখুন!");
+    if (form.type === "PaidOut" && !title) return alert("Enter who you paid!");
+    if (form.type === "Transfer" && !title) return alert("Enter which account it went to!");
     const data = { type: form.type, category: form.type === "Expense" ? form.category : "", title, note: form.note.trim(), amount, ...(form.type === "PaidOut" ? { creditorId: form.creditorId || "" } : {}) };
     try {
       if (isEdit) {
@@ -146,19 +146,19 @@ function ShopStatementContent() {
       } else {
         await addDoc(collection(db, "shop_statements"), { ...data, shop, date: dateToIso(form.date) });
       }
-      setShowModal(false); alert("সেভ হয়েছে!");
-    } catch (error) { alert("সমস্যা হয়েছে!"); }
+      setShowModal(false); alert("Saved!");
+    } catch (error) { alert("Something went wrong!"); }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("এই এন্ট্রি ডিলিট করবেন?")) return;
-    try { await deleteDoc(doc(db, "shop_statements", id)); } catch (error) { alert("সমস্যা হয়েছে!"); }
+    if (!window.confirm("Delete this entry?")) return;
+    try { await deleteDoc(doc(db, "shop_statements", id)); } catch (error) { alert("Something went wrong!"); }
   };
 
   const entryText = (st: any) => {
-    if (st.type === "Expense") return `${CATEGORIES[st.category] || "খরচ"}${st.title ? " - " + st.title : ""}`;
-    if (st.type === "PaidOut") return `কাকে: ${st.title}${st.note ? " (" + st.note + ")" : ""}`;
-    if (st.type === "Transfer") return `অ্যাকাউন্ট: ${st.title}${st.note ? " (" + st.note + ")" : ""}`;
+    if (st.type === "Expense") return `${CATEGORIES[st.category] || "Expense"}${st.title ? " - " + st.title : ""}`;
+    if (st.type === "PaidOut") return `Paid to: ${st.title}${st.note ? " (" + st.note + ")" : ""}`;
+    if (st.type === "Transfer") return `Account: ${st.title}${st.note ? " (" + st.note + ")" : ""}`;
     return st.title || "";
   };
 
@@ -222,84 +222,84 @@ function ShopStatementContent() {
     } else { pdf.save(fileName); }
   };
 
-  const typeLabel = TYPE_INFO[form.type]?.label || "এন্ট্রি";
+  const typeLabel = TYPE_INFO[form.type]?.label || "Entry";
 
   return (
     <div className="max-w-5xl mx-auto pb-10 px-2 md:px-0">
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.back()} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">দোকানের হিসাব</h2>
-          <p className="text-xs text-gray-500">{shop || "দোকান বাছা হয়নি"}</p>
+          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Shop Accounts</h2>
+          <p className="text-xs text-gray-500">{shop || "No shop selected"}</p>
         </div>
       </div>
 
-      {!shop && <p className="bg-yellow-100 text-yellow-800 p-3 rounded-lg text-sm mb-4">আগে দোকানের ড্যাশবোর্ড থেকে এই পেজে আসুন।</p>}
+      {!shop && <p className="bg-yellow-100 text-yellow-800 p-3 rounded-lg text-sm mb-4">Please open this page from the shop dashboard first.</p>}
 
-      {/* দিন / মাস বাছাই */}
+      {/* / */}
       <div className="bg-white p-3 rounded-xl border mb-4">
         <div className="grid grid-cols-2 gap-2 mb-2">
-          <button onClick={() => setMode("day")} className={`py-2 rounded-lg text-sm font-bold ${mode === "day" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>দিনের হিসাব</button>
-          <button onClick={() => setMode("month")} className={`py-2 rounded-lg text-sm font-bold ${mode === "month" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>মাসের হিসাব</button>
+          <button onClick={() => setMode("day")} className={`py-2 rounded-lg text-sm font-bold ${mode === "day" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>Daily Accounts</button>
+          <button onClick={() => setMode("month")} className={`py-2 rounded-lg text-sm font-bold ${mode === "month" ? "bg-brand-navy text-white" : "bg-gray-100 text-gray-600"}`}>Monthly Accounts</button>
         </div>
         <div className="flex gap-2">
           {mode === "day"
             ? <input type="date" max={todayStr()} className="flex-1 border p-2 rounded" value={dayVal} onChange={e => e.target.value && setDayVal(e.target.value)} />
             : <input type="month" max={todayStr().slice(0, 7)} className="flex-1 border p-2 rounded" value={monthVal} onChange={e => e.target.value && setMonthVal(e.target.value)} />}
-          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">আজ</button>
+          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">Today</button>
         </div>
       </div>
 
-      {/* লাভ-লস */}
+      {/* - */}
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
-        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">{mode === "day" ? "দিনের" : "মাসের"} লাভ-লস: {periodLabel}</p>
+        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">{mode === "day" ? "Daily" : "Monthly"} Profit / Loss: {periodLabel}</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>লোকাল বিক্রি</span><b className="text-green-600">৳{r2(sum(sales))}</b></div>
-          <div className="flex justify-between"><span>পার্টি সেল (বিল)</span><b className="text-green-600">৳{r2(sum(partyBill))}</b></div>
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট বিক্রি</span><b>৳{r2(revenue)}</b></div>
-          <div className="flex justify-between pt-1"><span>বিক্রি হওয়া মালের কেনা দাম</span><b className="text-orange-600">− ৳{r2(cogs)}</b></div>
-          <div className="flex justify-between"><span>খরচ</span><b className="text-red-600">− ৳{r2(sum(expenses))}</b></div>
+          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">৳{r2(sum(sales))}</b></div>
+          <div className="flex justify-between"><span>Party Bill</span><b className="text-green-600">৳{r2(sum(partyBill))}</b></div>
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Sales</span><b>৳{r2(revenue)}</b></div>
+          <div className="flex justify-between pt-1"><span>Cost of Goods Sold</span><b className="text-orange-600">− ৳{r2(cogs)}</b></div>
+          <div className="flex justify-between"><span>Expense</span><b className="text-red-600">− ৳{r2(sum(expenses))}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${profit >= 0 ? "bg-green-50" : "bg-red-50"}`}>
-          <span className="font-bold text-brand-navy">{profit >= 0 ? "লাভ" : "লস"}</span>
+          <span className="font-bold text-brand-navy">{profit >= 0 ? "Profit" : "Loss"}</span>
           <span className={`text-xl font-bold ${profit >= 0 ? "text-green-700" : "text-red-700"}`}>৳{r2(Math.abs(profit))}</span>
         </div>
-        <p className="px-3 py-2 text-xs text-gray-500 border-t">খরচ ধরার আগে: লোকাল থেকে লাভ ৳{r2(sum(sales) - localCost)}, পার্টি সেল থেকে লাভ ৳{r2(sum(partyBill) - partyCost)}। পার্টি সেলের বিল ধরা হয়েছে (টাকা পেয়ে থাকুন বা না থাকুন)।</p>
-        {unknownCost > 0 && <p className="px-3 py-2 text-xs bg-yellow-100 text-yellow-800">{unknownCost} টি বিক্রির কেনা দাম জানা নেই, ওগুলো হিসাবে ধরা হয়নি।</p>}
+        <p className="px-3 py-2 text-xs text-gray-500 border-t">Before expenses: profit from local sales ৳{r2(sum(sales) - localCost)}, profit from party bill ৳{r2(sum(partyBill) - partyCost)}. Party bill is counted (whether payment is received or not).</p>
+        {unknownCost > 0 && <p className="px-3 py-2 text-xs bg-yellow-100 text-yellow-800">{unknownCost} sales have no cost price, so they are not counted.</p>}
       </div>
 
-      {/* এক নজরে হিসাব */}
+      {/* */}
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
-        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">{mode === "day" ? "দিনের" : "মাসের"} নগদ হিসাব: {periodLabel}</p>
+        <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">{mode === "day" ? "Daily" : "Monthly"} Cash Accounts: {periodLabel}</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>লোকাল বিক্রি</span><b className="text-green-600">৳{sum(sales)}</b></div>
-          <div className="flex justify-between"><span>পার্টির কাছ থেকে পাওয়া টাকা</span><b className="text-green-600">৳{sum(partyPay)}</b></div>
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট আয় (নগদ)</span><b className="text-green-700">৳{cashIn}</b></div>
-          <div className="flex justify-between pt-2"><span>খরচ</span><b className="text-red-600">৳{sum(expenses)}</b></div>
-          <div className="flex justify-between"><span>পেমেন্ট দিয়েছি (অন্যকে)</span><b className="text-orange-600">৳{sum(paidOuts)}</b></div>
-          <div className="flex justify-between"><span>নিজস্ব অ্যাকাউন্টে ট্রান্সফার</span><b className="text-purple-600">৳{sum(transfers)}</b></div>
-          {sum(purchases) > 0 && <div className="flex justify-between"><span>মাল কেনা</span><b className="text-blue-600">৳{sum(purchases)}</b></div>}
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট বের হয়েছে</span><b className="text-red-700">৳{cashOut}</b></div>
+          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">৳{sum(sales)}</b></div>
+          <div className="flex justify-between"><span>Received from Party</span><b className="text-green-600">৳{sum(partyPay)}</b></div>
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash In</span><b className="text-green-700">৳{cashIn}</b></div>
+          <div className="flex justify-between pt-2"><span>Expense</span><b className="text-red-600">৳{sum(expenses)}</b></div>
+          <div className="flex justify-between"><span>Payment (to others)</span><b className="text-orange-600">৳{sum(paidOuts)}</b></div>
+          <div className="flex justify-between"><span>Transfer to Own Account</span><b className="text-purple-600">৳{sum(transfers)}</b></div>
+          {sum(purchases) > 0 && <div className="flex justify-between"><span>Purchase</span><b className="text-blue-600">৳{sum(purchases)}</b></div>}
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash Out</span><b className="text-red-700">৳{cashOut}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${net >= 0 ? "bg-green-50" : "bg-red-50"}`}>
-          <span className="font-bold text-brand-navy">হাতে থাকা নিট নগদ</span>
+          <span className="font-bold text-brand-navy">Net Cash</span>
           <span className={`text-xl font-bold ${net >= 0 ? "text-green-700" : "text-red-700"}`}>৳{net}</span>
         </div>
-        <p className="px-3 py-2 text-xs text-gray-500 border-t">পার্টি সেলে বাকিতে মাল দেওয়া হয়েছে ৳{sum(partyBill)} (এটা নগদে ধরা হয়নি)</p>
+        <p className="px-3 py-2 text-xs text-gray-500 border-t">Party Bill on Due: ৳{sum(partyBill)} (not counted in cash)</p>
       </div>
 
-      {/* নতুন এন্ট্রি বাটন */}
+      {/* */}
       <div className="grid grid-cols-3 gap-2 mb-2">
-        <button disabled={!shop} onClick={() => openNew("Expense")} className="bg-red-600 text-white py-3 rounded-lg text-sm font-bold disabled:opacity-50">+ খরচ</button>
-        <button disabled={!shop} onClick={() => openNew("PaidOut")} className="bg-orange-500 text-white py-3 rounded-lg text-sm font-bold disabled:opacity-50">+ পেমেন্ট দিলাম</button>
-        <button disabled={!shop} onClick={() => openNew("Transfer")} className="bg-purple-600 text-white py-3 rounded-lg text-sm font-bold disabled:opacity-50">+ নিজস্ব ট্রান্সফার</button>
+        <button disabled={!shop} onClick={() => openNew("Expense")} className="bg-red-600 text-white py-3 rounded-lg text-sm font-bold disabled:opacity-50">+ Expense</button>
+        <button disabled={!shop} onClick={() => openNew("PaidOut")} className="bg-orange-500 text-white py-3 rounded-lg text-sm font-bold disabled:opacity-50">+ Payment</button>
+        <button disabled={!shop} onClick={() => openNew("Transfer")} className="bg-purple-600 text-white py-3 rounded-lg text-sm font-bold disabled:opacity-50">+ Own Transfer</button>
       </div>
-      <button onClick={handlePdf} className="w-full bg-brand-navy text-white py-2 rounded-lg text-sm mb-4 flex items-center justify-center gap-2"><Share2 size={16} /> হিসাবের PDF শেয়ার করুন</button>
+      <button onClick={handlePdf} className="w-full bg-brand-navy text-white py-2 rounded-lg text-sm mb-4 flex items-center justify-center gap-2"><Share2 size={16} /> Share Accounts PDF</button>
 
-      {/* খরচ / পেমেন্ট / ট্রান্সফারের তালিকা */}
-      <h3 className="font-bold text-gray-700 mb-2">খরচ, পেমেন্ট ও ট্রান্সফার ({entries.length})</h3>
+      {/* / / */}
+      <h3 className="font-bold text-gray-700 mb-2">Expense, Payment and Transfer ({entries.length})</h3>
       <div className="space-y-2 mb-6">
-        {entries.length === 0 && <p className="text-center text-sm text-gray-500 py-4">এই সময়ে কোনো এন্ট্রি নেই।</p>}
+        {entries.length === 0 && <p className="text-center text-sm text-gray-500 py-4">No entries in this period.</p>}
         {entries.map(st => {
           const info = TYPE_INFO[st.type] || TYPE_INFO.Expense;
           return (
@@ -320,45 +320,45 @@ function ShopStatementContent() {
         })}
       </div>
 
-      {/* লোকাল বিক্রি (দেখার জন্য) */}
+      {/* Local Sales ( ) */}
       <div className="bg-white border rounded-lg p-3 mb-3 flex justify-between items-center">
         <div>
-          <p className="text-sm font-bold text-green-700">লোকাল বিক্রি ({sales.length} টি)</p>
-          <p className="text-xs text-gray-500">মোট ৳{sum(sales)}। এডিট বা ডিলিট করতে Sales History-তে যান।</p>
+          <p className="text-sm font-bold text-green-700">Local Sales ({sales.length})</p>
+          <p className="text-xs text-gray-500">Total ৳{sum(sales)}. Go to Sales History to edit or delete.</p>
         </div>
-        <button onClick={() => router.push(`/sales?shop=${shop}`)} className="px-3 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-bold">দেখুন</button>
+        <button onClick={() => router.push(`/sales?shop=${shop}`)} className="px-3 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-bold">View</button>
       </div>
 
-      {/* পার্টির কাছ থেকে পাওয়া টাকা (দেখার জন্য) */}
+      {/* Received from Party ( ) */}
       <div className="bg-white border rounded-lg p-3">
-        <p className="text-sm font-bold text-green-700 mb-1">পার্টির কাছ থেকে পাওয়া টাকা ({partyPay.length} টি)</p>
-        <p className="text-xs text-gray-500 mb-2">এডিট বা ডিলিট করতে Buyers পেজে যান।</p>
-        {partyPay.length === 0 && <p className="text-xs text-gray-400">এই সময়ে কিছু পাওয়া যায়নি।</p>}
+        <p className="text-sm font-bold text-green-700 mb-1">Received from Party ({partyPay.length})</p>
+        <p className="text-xs text-gray-500 mb-2">Go to the Buyers page to edit or delete.</p>
+        {partyPay.length === 0 && <p className="text-xs text-gray-400">No payment received in this period.</p>}
         {[...partyPay].sort((a, b) => new Date(b.date) - new Date(a.date)).map(t => (
           <div key={t.id} className="flex justify-between text-sm border-t py-1">
-            <span className="text-gray-700">{t.buyerName} {t.orderNoRef ? `(অর্ডার ${t.orderNoRef})` : ""}</span>
+            <span className="text-gray-700">{t.buyerName} {t.orderNoRef ? `(Order ${t.orderNoRef})` : ""}</span>
             <b className="text-green-600">৳{t.amount}</b>
           </div>
         ))}
       </div>
 
-      {/* এন্ট্রি ফর্ম */}
+      {/* */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-bold mb-4">{isEdit ? `${typeLabel} এডিট` : `নতুন ${typeLabel}`}</h3>
+            <h3 className="text-lg font-bold mb-4">{isEdit ? `Edit ${typeLabel}` : `New ${typeLabel}`}</h3>
             <form onSubmit={handleSave} className="space-y-3">
-              <div><label className="text-xs font-medium">তারিখ</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+              <div><label className="text-xs font-medium">Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
 
               {form.type === "Expense" && (
                 <>
                   <div>
-                    <label className="text-xs font-medium">খরচের ধরন</label>
+                    <label className="text-xs font-medium">Expense Type</label>
                     <select className="w-full border p-2 rounded" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
                       {Object.keys(CATEGORIES).map(k => <option key={k} value={k}>{CATEGORIES[k]}</option>)}
                     </select>
                   </div>
-                  <div><label className="text-xs font-medium">বিবরণ (না লিখলেও চলবে)</label><input className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">Details (optional)</label><input className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
                 </>
               )}
 
@@ -366,31 +366,31 @@ function ShopStatementContent() {
                 <>
                   {creditors.length > 0 && (
                     <div>
-                      <label className="text-xs font-medium">দেনার খাতার কাউকে শোধ করছেন? (না হলে ফাঁকা রাখুন)</label>
+                      <label className="text-xs font-medium">Are you paying someone from the Due list? (Leave blank if not)</label>
                       <select className="w-full border p-2 rounded" value={form.creditorId} onChange={e => { const c = creditors.find(x => x.id === e.target.value); setForm({ ...form, creditorId: e.target.value, title: c ? c.name : form.title }); }}>
-                        <option value="">-- না, অন্য কাউকে দিলাম --</option>
+                        <option value="">-- No, paid someone else --</option>
                         {creditors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                       </select>
-                      {form.creditorId && <p className="text-[11px] text-green-700 mt-1">এর দেনা নিজে থেকে কমে যাবে।</p>}
+                      {form.creditorId && <p className="text-[11px] text-green-700 mt-1">Their due will reduce automatically.</p>}
                     </div>
                   )}
-                  <div><label className="text-xs font-medium">কাকে দিলেন (নাম)</label><input required readOnly={!!form.creditorId} className={`w-full border p-2 rounded ${form.creditorId ? "bg-gray-100 text-gray-600" : ""}`} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
-                  <div><label className="text-xs font-medium">কী বাবদ (না লিখলেও চলবে)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">Paid To (Name)</label><input required readOnly={!!form.creditorId} className={`w-full border p-2 rounded ${form.creditorId ? "bg-gray-100 text-gray-600" : ""}`} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">For What (optional)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
                 </>
               )}
 
               {form.type === "Transfer" && (
                 <>
-                  <div><label className="text-xs font-medium">কোন অ্যাকাউন্টে (যেমন: বিকাশ, ব্যাংক, মালিকের নাম)</label><input required className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
-                  <div><label className="text-xs font-medium">নোট (না লিখলেও চলবে)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">Which Account (e.g. bKash, Bank, Owner Name)</label><input required className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">Note (optional)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
                 </>
               )}
 
               {form.type === "Purchase" && (
-                <div><label className="text-xs font-medium">বিবরণ</label><input className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
+                <div><label className="text-xs font-medium">Details</label><input className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
               )}
 
-              <div><label className="text-xs font-medium">টাকা (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
+              <div><label className="text-xs font-medium">Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border rounded">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">Save</button>

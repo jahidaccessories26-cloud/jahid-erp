@@ -10,7 +10,7 @@ export default function CategoriesPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   
-  // এডিট স্টেট
+  // 
   const [editingCategory, setEditingCategory] = useState<any>(null);
   const [editName, setEditName] = useState("");
 
@@ -29,28 +29,28 @@ export default function CategoriesPage() {
     if (!trimmedName) return;
 
     const isDuplicate = categories.some(cat => cat.name.toLowerCase() === trimmedName.toLowerCase());
-    if (isDuplicate) { setError("এই ক্যাটাগরিটি আগেই যোগ করা আছে!"); return; }
+    if (isDuplicate) { setError("This category is already added!"); return; }
 
     try {
       await addDoc(collection(db, "categories"), { name: trimmedName, createdAt: new Date().toISOString() });
       setNewCategory("");
-      setSuccess("ক্যাটাগরি সফলভাবে যোগ হয়েছে!");
+      setSuccess("Category added successfully!");
       setTimeout(() => setSuccess(""), 3000);
-    } catch (err) { setError("ক্যাটাগরি সেভ করতে সমস্যা হয়েছে!"); }
+    } catch (err) { setError("Failed to save category!"); }
   };
 
-  // এডিট আপডেট
+  // 
   const handleUpdateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingCategory) return;
     try {
       await updateDoc(doc(db, "categories", editingCategory.id), { name: editName.trim() });
       setEditingCategory(null);
-    } catch (error) { alert("এডিট করতে সমস্যা হয়েছে!"); }
+    } catch (error) { alert("Failed to edit!"); }
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm("আপনি কি নিশ্চিত এই ক্যাটাগরিটি ডিলিট করতে চান?")) {
+    if (window.confirm("Are you sure you want to delete this category?")) {
       await deleteDoc(doc(db, "categories", id));
     }
   };

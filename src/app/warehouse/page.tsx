@@ -10,7 +10,7 @@ import { Package, Search, Edit, X, PlusCircle, ShoppingCart, Trash2, Factory, Hi
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-// দশমিকের গোলমাল (যেমন 232.89999999999998) এড়াতে ৩ ঘর পর্যন্ত গোল করা হয়
+// ( 232.89999999999998) 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 export default function WarehousePage() {
@@ -19,33 +19,33 @@ export default function WarehousePage() {
   const [transfers, setTransfers] = useState<any[]>([]);
   const [dbCategories, setDbCategories] = useState<any[]>([]);
 
-  // কার্ট সিস্টেম
+  // 
   const [cart, setCart] = useState<any[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedShop, setSelectedShop] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // হিস্ট্রি ফিল্টার
+  // 
   const [historyShopFilter, setHistoryShopFilter] = useState("All");
   const [historyStartDate, setHistoryStartDate] = useState("");
   const [historyEndDate, setHistoryEndDate] = useState("");
 
-  // ইউজার ডেটা
+  // 
   const [currentUserName, setCurrentUserName] = useState("Admin");
 
-  // প্রোডাকশন স্টেট
+  // 
   const [showProdModal, setShowProdModal] = useState(false);
   const [prodData, setProdData] = useState({ productName: "", category: "", size: "", color: "", qty: "", costPrice: "" });
 
-  // সাজেশন স্টেট
+  // 
   const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestionRef = useRef<HTMLDivElement>(null);
 
-  // এডিট স্টেট (প্রোডাক্ট)
+  // ()
   const [showEditModal, setShowEditModal] = useState(false);
   const [editData, setEditData] = useState({ productId: "", varIndex: -1, newStock: 0, newPrice: 0 });
 
-  // এডিট/ডিলিট স্টেট (হিস্ট্রি লেনদেনের জন্য)
+  // / ( )
   const [showLogEditModal, setShowLogEditModal] = useState(false);
   const [editLogData, setEditLogData] = useState({ logId: "", newQty: 0, newTotalPrice: 0, oldQty: 0, shop: "", productName: "", size: "", color: "", type: "" });
 
@@ -121,7 +121,7 @@ export default function WarehousePage() {
 
   const downloadPDF = async () => {
     if (filteredHistory.length === 0) {
-      alert("ডাউনলোড করার জন্য কোনো ডেটা নেই!");
+      alert("No data to download!");
       return;
     }
 
@@ -137,13 +137,13 @@ export default function WarehousePage() {
       log.productName,
       `${log.size}/${log.color}`,
       log.quantity,
-      `৳${log.totalPrice || 0}`,
+      `Tk ${log.totalPrice || 0}`,
       log.shop,
       log.transferredBy || "System"
     ]);
 
     autoTable(doc, {
-      head: [['Date', 'Product', 'Size/Color', 'Qty', 'Total Price', 'Destination', 'By']],
+      head: [['Date', 'Product', 'Size/Color', 'Quantity', 'Total Price', 'Destination', 'By']],
       body: tableData,
       startY: 35,
       styles: { fontSize: 8 },
@@ -176,7 +176,7 @@ export default function WarehousePage() {
     } else {
       setCart([...cart, { productId: product.id, varIndex, name: product.name, size: variation.size, color: variation.color, qty: "1", maxStock: variation.stock, costPrice: variation.costPrice || 0 }]);
     }
-    setMessage(`Success: ${product.name} কার্টে যোগ হয়েছে!`);
+    setMessage(`Success: ${product.name} added to cart!`);
     setTimeout(() => setMessage(""), 2000);
   };
 
@@ -190,30 +190,30 @@ export default function WarehousePage() {
     const item = cart[index];
     const qty = Number(item.qty);
     if (qty <= 0) {
-      alert("পরিমাণ ০ এর বেশি হতে হবে!");
+      alert("Quantity must be more than 0!");
       updateCartQty(index, "1");
     } else if (qty > item.maxStock) {
-      alert(`সর্বোচ্চ ${item.maxStock} পিস দেওয়া যাবে!`);
+      alert(`You can give maximum ${item.maxStock} pcs!`);
       updateCartQty(index, String(item.maxStock));
     }
   };
 
   const removeFromCart = (index: number) => setCart(cart.filter((_, i) => i !== index));
 
-  // ✅ সব আইটেম একসাথে (atomic): হয় সব হবে, নয়তো কিছুই হবে না। মাঝপথে থেমে স্টক হারাবে না।
+  // ✅ (atomic): , । ।
   const handleBulkTransfer = async () => {
-    if (cart.length === 0 || !selectedShop) { setMessage("Error: কার্টে আইটেম নেই বা দোকান সিলেক্ট করা হয়নি!"); return; }
+    if (cart.length === 0 || !selectedShop) { setMessage("Error: No item in cart or no shop selected!"); return; }
     const invalidItem = cart.find(item => Number(item.qty) <= 0);
-    if (invalidItem) { setMessage(`Error: ${invalidItem.name}-এর পরিমাণ সঠিকভাবে দিন!`); return; }
+    if (invalidItem) { setMessage(`Error: Enter correct quantity for ${invalidItem.name}!`); return; }
 
     try {
       await runTransaction(db, async (transaction) => {
-        // ১. আগে সব পড়া (ডেটাবেস থেকে একদম সর্বশেষ স্টক)
+        // . ( )
         const prodIds = Array.from(new Set(cart.map(c => c.productId)));
         const work: any = {};
         for (const id of prodIds) {
           const snap = await transaction.get(doc(db, "products", id));
-          if (!snap.exists()) throw new Error("একটি প্রোডাক্ট খুঁজে পাওয়া যায়নি!");
+          if (!snap.exists()) throw new Error("One product not found!");
           const data: any = snap.data();
           work[id] = { ...data, variations: (data.variations || []).map((v: any) => ({ ...v })) };
         }
@@ -223,10 +223,10 @@ export default function WarehousePage() {
           const qty = Number(item.qty);
           const product = work[item.productId];
           const vi = product.variations.findIndex((v: any) => v.size === item.size && v.color === item.color);
-          if (vi < 0) throw new Error(`${item.name} (${item.size}/${item.color}) খুঁজে পাওয়া যায়নি!`);
+          if (vi < 0) throw new Error(`${item.name} (${item.size}/${item.color}) not found!`);
           const variation = product.variations[vi];
           const have = Number(variation.stock || 0);
-          if (have < qty) throw new Error(`${item.name} (${item.size}/${item.color})-এর স্টক পর্যাপ্ত নয়! আছে ${have} পিস`);
+          if (have < qty) throw new Error(`${item.name} (${item.size}/${item.color}) does not have enough stock! Only ${have} pcs available.`);
           variation.stock = round3(have - qty);
 
           const shopInvId = `${selectedShop}_${item.productId}_${variation.size}_${variation.color}`.replace(/\s+/g, "_");
@@ -235,7 +235,7 @@ export default function WarehousePage() {
           lines.push({ item, qty, product, variation, shopInvRef, shopInvSnap });
         }
 
-        // ২. তারপর সব লেখা
+        // . 
         for (const id of prodIds) {
           transaction.update(doc(db, "products", id), { variations: work[id].variations });
         }
@@ -264,12 +264,12 @@ export default function WarehousePage() {
           });
         }
       });
-      setMessage(`Success: ${cart.length} টি আইটেম ${selectedShop}-এ পাঠানো হয়েছে!`);
+      setMessage(`Success: ${cart.length} items sent to ${selectedShop}!`);
       setCart([]);
       setCartOpen(false);
     } catch (error: any) {
       console.error(error);
-      setMessage(`Error: ${error?.message || "ট্রান্সফার করতে সমস্যা হয়েছে!"}`);
+      setMessage(`Error: ${error?.message || "Transfer to shop failed!"}`);
     }
   };
 
@@ -279,7 +279,7 @@ export default function WarehousePage() {
     const numQty = Number(qty);
     const numCost = Number(costPrice) || 0;
 
-    if (!productName || !category || !size || !color || numQty <= 0) { setMessage("Error: সব তথ্য সঠিকভাবে দিন!"); return; }
+    if (!productName || !category || !size || !color || numQty <= 0) { setMessage("Error: Enter all information correctly!"); return; }
 
     try {
       let existingProduct = products.find(p => p.name.toLowerCase() === productName.toLowerCase() && p.category === category);
@@ -313,13 +313,13 @@ export default function WarehousePage() {
         date: new Date().toISOString(), createdAt: new Date().toISOString()
       });
 
-      setMessage(`Success: ${numQty} পিস ${productName} যোগ হয়েছে!`);
+      setMessage(`Success: ${numQty} pcs of ${productName} added!`);
       setShowProdModal(false);
       setProdData({ productName: "", category: "", size: "", color: "", qty: "", costPrice: "" });
-    } catch (error) { setMessage("প্রোডাকশন যোগ করতে সমস্যা হয়েছে!"); }
+    } catch (error) { setMessage("Failed to add production!"); }
   };
 
-  // প্রোডাক্টের স্টক/দাম সরাসরি এডিট
+  // / 
   const handleEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     const { productId, varIndex, newStock, newPrice } = editData;
@@ -331,13 +331,13 @@ export default function WarehousePage() {
       updatedVariations[varIndex].stock = Number(newStock);
       updatedVariations[varIndex].costPrice = Number(newPrice);
       await updateDoc(doc(db, "products", productId), { variations: updatedVariations });
-      setMessage("Success: স্টক ও দাম আপডেট হয়েছে!");
+      setMessage("Success: Stock and cost price updated!");
       setShowEditModal(false);
-    } catch (error) { setMessage("আপডেট করতে সমস্যা হয়েছে!"); }
+    } catch (error) { setMessage("Failed to update!"); }
   };
 
   // ------------------------------------------------------------------
-  // হেল্পার: লগের প্রোডাক্ট খুঁজে বের করা (productId আগে, না থাকলে fallback)
+  // : (productId , fallback)
   // ------------------------------------------------------------------
   const resolveProductInTransaction = async (transaction: any, logData: any) => {
     let productRef: any = null;
@@ -350,7 +350,7 @@ export default function WarehousePage() {
     }
 
     if (!product) {
-      // Fallback: state থেকে name + size + color মিলিয়ে খোঁজা
+      // Fallback: state name + size + color 
       const found = products.find(p =>
         p.name === logData.productName &&
         (p.variations || []).some((v: any) => v.size === logData.size && v.color === logData.color)
@@ -366,33 +366,33 @@ export default function WarehousePage() {
   };
 
   // ------------------------------------------------------------------
-  // EDIT history log (atomic: আগে সব পড়া, তারপর সব লেখা)
+  // EDIT history log (atomic: , )
   // ------------------------------------------------------------------
   const handleLogEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     const { logId, newQty, newTotalPrice } = editLogData;
 
     if (newQty <= 0) {
-      alert("পরিমাণ ০ এর বেশি হতে হবে!");
+      alert("Quantity must be more than 0!");
       return;
     }
 
     try {
       await runTransaction(db, async (transaction) => {
-        // ১. পড়া
+        // . 
         const logRef = doc(db, "stock_logs", logId);
         const logSnap = await transaction.get(logRef);
-        if (!logSnap.exists()) throw new Error("লেনদেনটি খুঁজে পাওয়া যায়নি!");
+        if (!logSnap.exists()) throw new Error("Transaction not found!");
         const logData: any = logSnap.data();
 
-        const diffQty = Number(newQty) - Number(logData.quantity); // + = বাড়ানো, - = কমানো
+        const diffQty = Number(newQty) - Number(logData.quantity); // + = , - = 
 
         const { product, productRef } = await resolveProductInTransaction(transaction, logData);
-        if (!product) throw new Error("প্রোডাক্ট খুঁজে পাওয়া যায়নি!");
+        if (!product) throw new Error("Product not found!");
 
         const variations = (product.variations || []).map((v: any) => ({ ...v }));
         const varIndex = variations.findIndex((v: any) => v.size === logData.size && v.color === logData.color);
-        if (varIndex < 0) throw new Error("সাইজ/রঙ খুঁজে পাওয়া যায়নি!");
+        if (varIndex < 0) throw new Error("Size/Color not found!");
 
         let shopInvRef: any = null;
         let shopInvSnap: any = null;
@@ -402,28 +402,28 @@ export default function WarehousePage() {
           shopInvSnap = await transaction.get(shopInvRef);
         }
 
-        // ২. যাচাই ও হিসাব
+        // . 
         const whCurrent = Number(variations[varIndex].stock || 0);
         let newShopStock = 0;
 
         if (logData.type === "Warehouse Transfer") {
-          // ওয়্যারহাউস: diff>0 হলে স্টক কমবে, diff<0 হলে বাড়বে
+          // : diff>0 , diff<0 
           const newWhStock = round3(whCurrent - diffQty);
-          if (newWhStock < 0) throw new Error(`ওয়্যারহাউসে এখন মাত্র ${whCurrent} পিস আছে, তাই পরিমাণ এত বাড়ানো যাবে না।`);
+          if (newWhStock < 0) throw new Error(`Warehouse now has only ${whCurrent} pcs, so quantity cannot be increased this much.`);
           variations[varIndex].stock = newWhStock;
 
-          // দোকান: diff>0 হলে বাড়বে, diff<0 হলে কমবে (বিক্রি হয়ে গেলে কমানো যাবে না)
+          // : diff>0 , diff<0 ( )
           const shopCurrent = shopInvSnap.exists() ? Number(shopInvSnap.data().stock || 0) : 0;
           newShopStock = round3(shopCurrent + diffQty);
-          if (newShopStock < 0) throw new Error(`দোকানে এখন মাত্র ${shopCurrent} পিস আছে (বাকিটা বিক্রি হয়ে গেছে)। তাই পরিমাণ এত কমানো যাবে না।`);
+          if (newShopStock < 0) throw new Error(`Shop now has only ${shopCurrent} pcs (the rest is sold). So quantity cannot be reduced this much.`);
         } else if (logData.type === "Production Inward") {
-          // প্রোডাকশন: diff>0 হলে ওয়্যারহাউস স্টক বাড়বে, diff<0 হলে কমবে
+          // : diff>0 , diff<0 
           const newWhStock = round3(whCurrent + diffQty);
-          if (newWhStock < 0) throw new Error(`ওয়্যারহাউসে এখন মাত্র ${whCurrent} পিস আছে (বাকিটা দোকানে চলে গেছে)। তাই পরিমাণ এত কমানো যাবে না।`);
+          if (newWhStock < 0) throw new Error(`Warehouse now has only ${whCurrent} pcs (the rest has gone to shop). So quantity cannot be reduced this much.`);
           variations[varIndex].stock = newWhStock;
         }
 
-        // ৩. লেখা
+        // . 
         transaction.update(productRef, { variations });
 
         if (logData.type === "Warehouse Transfer") {
@@ -448,37 +448,37 @@ export default function WarehousePage() {
         });
       });
 
-      setMessage("Success: লেনদেন সফলভাবে আপডেট হয়েছে!");
+      setMessage("Success: Transaction updated successfully!");
       setShowLogEditModal(false);
     } catch (error: any) {
       console.error(error);
-      setMessage(`Error: ${error?.message || "আপডেট করতে সমস্যা হয়েছে!"}`);
+      setMessage(`Error: ${error?.message || "Failed to update!"}`);
     }
   };
 
   // ------------------------------------------------------------------
-  // DELETE history log (atomic: আগে সব পড়া, তারপর সব লেখা)
+  // DELETE history log (atomic: , )
   // ------------------------------------------------------------------
   const handleLogDelete = async () => {
-    if (!confirm("আপনি কি নিশ্চিত এই লেনদেনটি ডিলিট করতে চান? (ডিলিট করলে স্টক আগের অবস্থায় ফিরে যাবে)")) return;
+    if (!confirm("Are you sure you want to delete this transaction? (Stock will go back to previous state)")) return;
 
     const { logId } = editLogData;
 
     try {
       await runTransaction(db, async (transaction) => {
-        // ১. পড়া
+        // . 
         const logRef = doc(db, "stock_logs", logId);
         const logSnap = await transaction.get(logRef);
-        if (!logSnap.exists()) throw new Error("লেনদেনটি খুঁজে পাওয়া যায়নি!");
+        if (!logSnap.exists()) throw new Error("Transaction not found!");
         const logData: any = logSnap.data();
         const qty = Number(logData.quantity);
 
         const { product, productRef } = await resolveProductInTransaction(transaction, logData);
-        if (!product) throw new Error("প্রোডাক্ট খুঁজে পাওয়া যায়নি!");
+        if (!product) throw new Error("Product not found!");
 
         const variations = (product.variations || []).map((v: any) => ({ ...v }));
         const varIndex = variations.findIndex((v: any) => v.size === logData.size && v.color === logData.color);
-        if (varIndex < 0) throw new Error("সাইজ/রঙ খুঁজে পাওয়া যায়নি!");
+        if (varIndex < 0) throw new Error("Size/Color not found!");
         const whCurrent = Number(variations[varIndex].stock || 0);
 
         if (logData.type === "Warehouse Transfer") {
@@ -486,23 +486,23 @@ export default function WarehousePage() {
           const shopInvRef = doc(db, "shop_inventories", shopInvId);
           const shopInvSnap = await transaction.get(shopInvRef);
 
-          // ২. যাচাই: দোকানে বিক্রি হয়ে গেলে ডিলিট করা যাবে না (নইলে স্টক ফুলে যায়)
+          // . : ( )
           const shopCurrent = shopInvSnap.exists() ? Number(shopInvSnap.data().stock || 0) : 0;
           if (shopCurrent < qty) {
-            throw new Error(`দোকানে এখন মাত্র ${shopCurrent} পিস আছে (বাকিটা বিক্রি হয়ে গেছে)। তাই এই ট্রান্সফার ডিলিট করা যাবে না।`);
+            throw new Error(`Shop now has only ${shopCurrent} pcs (the rest is sold). So this transfer cannot be deleted.`);
           }
 
-          // ৩. লেখা
+          // . 
           variations[varIndex].stock = round3(whCurrent + qty);
           transaction.update(productRef, { variations });
           transaction.update(shopInvRef, { stock: round3(shopCurrent - qty) });
         } else if (logData.type === "Production Inward") {
-          // ২. যাচাই: মাল দোকানে চলে গেলে ডিলিট করা যাবে না
+          // . : 
           if (whCurrent < qty) {
-            throw new Error(`ওয়্যারহাউসে এখন মাত্র ${whCurrent} পিস আছে (বাকিটা দোকানে চলে গেছে)। তাই এই এন্ট্রি ডিলিট করা যাবে না।`);
+            throw new Error(`Warehouse now has only ${whCurrent} pcs (the rest has gone to shop). So this entry cannot be deleted.`);
           }
 
-          // ৩. লেখা
+          // . 
           variations[varIndex].stock = round3(whCurrent - qty);
           transaction.update(productRef, { variations });
         }
@@ -510,11 +510,11 @@ export default function WarehousePage() {
         transaction.delete(logRef);
       });
 
-      setMessage("Success: লেনদেন ডিলিট হয়েছে!");
+      setMessage("Success: Transaction deleted!");
       setShowLogEditModal(false);
     } catch (error: any) {
       console.error(error);
-      setMessage(`Error: ${error?.message || "ডিলিট করতে সমস্যা হয়েছে!"}`);
+      setMessage(`Error: ${error?.message || "Failed to delete!"}`);
     }
   };
 
@@ -555,7 +555,7 @@ export default function WarehousePage() {
         </div>
 
         <div className="p-3 bg-gray-50 space-y-2 max-h-80 overflow-y-auto">
-          {filteredHistory.length === 0 && <div className="text-center py-4 text-gray-500 text-sm">কোনো লেনদেন নেই।</div>}
+          {filteredHistory.length === 0 && <div className="text-center py-4 text-gray-500 text-sm">No transactions.</div>}
           {filteredHistory.map(log => (
             <div key={log.id} className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex flex-col gap-2 relative">
 
@@ -590,7 +590,7 @@ export default function WarehousePage() {
                   <span className={`font-bold text-sm ${log.type === "Warehouse Transfer" ? "text-red-600" : "text-green-600"}`}>
                     {log.type === "Warehouse Transfer" ? "-" : "+"}{log.quantity} pcs
                   </span>
-                  <span className="text-[11px] text-gray-600 block font-bold">৳{log.totalPrice || 0}</span>
+                  <span className="text-[11px] text-gray-600 block font-bold">Tk {log.totalPrice || 0}</span>
                 </div>
               </div>
               <div className="flex justify-between items-center text-[11px] text-gray-600">
@@ -633,7 +633,7 @@ export default function WarehousePage() {
                     <tr key={i} className="border-b last:border-0 hover:bg-gray-50">
                       <td className="px-2 py-3 font-medium">
                         {v.size} / {v.color}
-                        <div className="text-[11px] text-gray-500 font-bold">৳ {v.costPrice || 0}</div>
+                        <div className="text-[11px] text-gray-500 font-bold">Tk {v.costPrice || 0}</div>
                       </td>
                       <td className="px-2 py-3 text-right font-bold text-brand-navy">{v.stock}</td>
                       <td className="px-2 py-3 text-center flex justify-center gap-2">
@@ -676,7 +676,7 @@ export default function WarehousePage() {
                     <div key={i} className="bg-gray-50 border rounded-lg p-2 flex items-center gap-2">
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-brand-navy text-sm truncate">{item.name}</p>
-                        <p className="text-[11px] text-gray-500">{item.size}/{item.color} • ৳{item.costPrice}</p>
+                        <p className="text-[11px] text-gray-500">{item.size}/{item.color} • Tk {item.costPrice}</p>
                       </div>
                       <input
                         type="number"
@@ -700,13 +700,13 @@ export default function WarehousePage() {
                   </select>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => { if (confirm("সব আইটেম কার্ট থেকে মুছে ফেলবেন?")) { setCart([]); setCartOpen(false); } }}
+                      onClick={() => { if (confirm("Remove all items from cart?")) { setCart([]); setCartOpen(false); } }}
                       className="flex-1 border-2 border-red-500 text-red-500 py-3 rounded-lg font-medium text-sm hover:bg-red-50"
                     >
                       Clear All
                     </button>
                     <button onClick={handleBulkTransfer} className="flex-[2] bg-brand-navy text-white py-3 rounded-lg font-bold text-sm hover:bg-brand-navy/90">
-                      Transfer All →
+                      Transfer to Shop
                     </button>
                   </div>
                 </div>
@@ -744,7 +744,7 @@ export default function WarehousePage() {
                 <div><label className="block text-xs font-medium mb-1">Color</label><input required placeholder="e.g. Black" className="w-full border p-2 rounded-lg text-sm" value={prodData.color} onChange={(e) => setProdData({ ...prodData, color: e.target.value })} /></div>
               </div>
               <div><label className="block text-xs font-medium mb-1">Production Quantity (pcs)</label><input required type="number" min="0" step="any" className="w-full border p-2 rounded-lg text-sm font-bold" value={prodData.qty} onChange={(e) => setProdData({ ...prodData, qty: e.target.value })} /></div>
-              <div><label className="block text-xs font-medium mb-1">Cost Price (৳)</label><input type="number" min="0" step="any" className="w-full border p-2 rounded-lg text-sm" value={prodData.costPrice} onChange={(e) => setProdData({ ...prodData, costPrice: e.target.value })} /></div>
+              <div><label className="block text-xs font-medium mb-1">Cost Price (Tk)</label><input type="number" min="0" step="any" className="w-full border p-2 rounded-lg text-sm" value={prodData.costPrice} onChange={(e) => setProdData({ ...prodData, costPrice: e.target.value })} /></div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowProdModal(false)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm">Add to Stock</button>
@@ -754,14 +754,14 @@ export default function WarehousePage() {
         </div>
       )}
 
-      {/* এডিট মডাল (প্রোডাক্ট) */}
+      {/* () */}
       {showEditModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl shadow-2xl w-full max-w-sm">
             <h3 className="text-lg font-bold text-brand-navy mb-4">Edit Warehouse Stock</h3>
             <form onSubmit={handleEdit} className="space-y-3">
               <div><label className="block text-xs font-medium mb-1">New Stock</label><input required type="number" min="0" step="any" className="w-full border p-2 rounded-lg font-bold" value={editData.newStock} onChange={(e) => setEditData({ ...editData, newStock: Number(e.target.value) })} /></div>
-              <div><label className="block text-xs font-medium mb-1">Cost Price (৳)</label><input required type="number" min="0" step="any" className="w-full border p-2 rounded-lg font-bold" value={editData.newPrice} onChange={(e) => setEditData({ ...editData, newPrice: Number(e.target.value) })} /></div>
+              <div><label className="block text-xs font-medium mb-1">Cost Price (Tk)</label><input required type="number" min="0" step="any" className="w-full border p-2 rounded-lg font-bold" value={editData.newPrice} onChange={(e) => setEditData({ ...editData, newPrice: Number(e.target.value) })} /></div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowEditModal(false)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">Save</button>
@@ -771,7 +771,7 @@ export default function WarehousePage() {
         </div>
       )}
 
-      {/* ✅ এডিট + ডিলিট মডাল (হিস্ট্রি লেনদেনের জন্য) */}
+      {/* ✅ + ( ) */}
       {showLogEditModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl shadow-2xl w-full max-w-sm">
@@ -780,7 +780,7 @@ export default function WarehousePage() {
 
             <form onSubmit={handleLogEdit} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium mb-1">New Quantity (পরিমাণ)</label>
+                <label className="block text-xs font-medium mb-1">New Quantity</label>
                 <input
                   required
                   type="number"
@@ -790,10 +790,10 @@ export default function WarehousePage() {
                   value={editLogData.newQty}
                   onChange={(e) => setEditLogData({ ...editLogData, newQty: Number(e.target.value) })}
                 />
-                <p className="text-[10px] text-gray-400 mt-1">(পরিমাণ বাড়ালে বা কমালে ওয়্যারহাউস ও দোকানের স্টক অটোমেটিক আপডেট হবে)</p>
+                <p className="text-[10px] text-gray-400 mt-1">(If you increase or decrease quantity, warehouse and shop stock will update automatically)</p>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">New Total Price (৳)</label>
+                <label className="block text-xs font-medium mb-1">New Total Price (Tk)</label>
                 <input
                   required
                   type="number"
@@ -806,7 +806,7 @@ export default function WarehousePage() {
               </div>
               <div className="flex justify-between gap-2 pt-3 border-t mt-2">
                 <button type="button" onClick={handleLogDelete} className="px-3 py-2 bg-red-100 text-red-600 rounded-lg text-sm font-bold hover:bg-red-200">
-                  ডিলিট করুন
+                  Delete
                 </button>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => setShowLogEditModal(false)} className="px-3 py-2 border rounded-lg text-sm">Cancel</button>
