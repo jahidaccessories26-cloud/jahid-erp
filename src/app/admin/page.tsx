@@ -131,7 +131,7 @@ export default function HomePage() {
     <div className="max-w-5xl mx-auto p-4 pb-10">
       <div className="mb-5">
         <p className="text-sm text-gray-500">{dateLabel}</p>
-        <h1 className="text-2xl font-bold text-brand-navy">স্বাগতম, Jahid / Welcome</h1>
+        <h1 className="text-xl font-bold text-brand-navy">স্বাগতম, Jahid / Welcome</h1>
         {!fresh && (
           <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
             <span className="inline-block w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span> আপডেট হচ্ছে… / Updating...
@@ -139,45 +139,8 @@ export default function HomePage() {
         )}
       </div>
 
-      {/* Owner: daily report and purchase */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
-        <div onClick={() => router.push("/daily-report")} className="bg-brand-navy text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
-          <div className="bg-white/15 p-3 rounded-xl"><Wallet size={24} /></div>
-          <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">দৈনিক হিসাব / Daily Report</h2>
-            <p className="text-xs text-white/70">লাভ-লস, স্টকের দাম, পার্টি বাকি, আমার দেনা</p>
-          </div>
-          <ArrowRight size={20} className="text-white/70" />
-        </div>
-        <div onClick={() => router.push("/purchase")} className="bg-emerald-700 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
-          <div className="bg-white/15 p-3 rounded-xl"><Factory size={24} /></div>
-          <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">মাল কেনা / Purchase</h2>
-            <p className="text-xs text-white/70">লোকাল কেনা, factory অর্ডার, মাল পাওয়া</p>
-          </div>
-          <ArrowRight size={20} className="text-white/70" />
-        </div>
-      </div>
-
-      {/* Big easy buttons: tap and work */}
-      <div className="grid grid-cols-2 gap-3 mb-5">
-        <button onClick={() => router.push("/sales")} className="bg-green-600 text-white rounded-2xl py-5 text-xl font-bold flex flex-col items-center gap-1 shadow-sm">
-          <ShoppingCart size={30} /> প্রোডাক্ট বিক্রি / Sell
-        </button>
-        <button onClick={() => router.push("/buyer-statement")} className="bg-blue-700 text-white rounded-2xl py-5 text-xl font-bold flex flex-col items-center gap-1 shadow-sm">
-          <Users size={30} /> পার্টি / Party
-        </button>
-        <button onClick={() => router.push("/samples")} className="bg-white border-2 border-brand-navy text-brand-navy rounded-2xl py-4 text-lg font-bold flex flex-col items-center gap-1">
-          <Box size={26} /> স্যাম্পল / Samples ({sampleRunning} চলমান)
-        </button>
-        <button onClick={() => router.push("/warehouse")} className="bg-white border-2 border-[#C9A227] text-brand-navy rounded-2xl py-4 text-lg font-bold flex flex-col items-center gap-1">
-          <Package size={26} /> ওয়্যারহাউস স্টক / Warehouse
-          <span className="text-base"><Num value={wh?.value} /></span>
-        </button>
-      </div>
-
-      <h2 className="text-xl font-bold text-brand-navy mb-1">দোকানের হিসাব — আলাদা / Shop Accounts</h2>
-      <p className="text-base text-gray-500 mb-3">মিরপুর ও সদরঘাটের টাকা কখনো মেশে না। দোকানে চাপ দিলে খুলবে।</p>
+      <h2 className="text-lg font-bold text-brand-navy mb-1">তিনটা জায়গা — আলাদা হিসাব / Warehouse &amp; Shops</h2>
+      <p className="text-sm text-gray-500 mb-3">একটা ওয়্যারহাউস, দুইটা দোকান (মিরপুর, সদরঘাট)। হিসাব কখনো মেশে না। চাপ দিলে খুলবে।</p>
       {(partyDueNoShop !== 0 || loanNoShop !== 0) && (
         <div className="bg-yellow-50 border border-yellow-300 rounded-2xl p-4 mb-4 text-base">
           <p className="font-bold text-yellow-800">পুরনো হিসাব — দোকান বসানো হয়নি</p>
@@ -260,6 +223,17 @@ export default function HomePage() {
             </div>
           );
         })}
+      </div>
+
+      {/* Shortcuts */}
+      <h2 className="text-base font-bold text-brand-navy mt-6 mb-2">কাজ / Shortcuts</h2>
+      <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
+        <button onClick={() => router.push("/sales")} className="bg-green-600 text-white rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><ShoppingCart size={20} /> বিক্রি / Sell</button>
+        <button onClick={() => router.push("/buyer-statement")} className="bg-blue-700 text-white rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Users size={20} /> পার্টি / Party</button>
+        <button onClick={() => router.push("/samples")} className="bg-white border border-brand-navy text-brand-navy rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Box size={20} /> স্যাম্পল ({sampleRunning})</button>
+        <button onClick={() => router.push("/warehouse")} className="bg-white border border-[#C9A227] text-brand-navy rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Package size={20} /> মাল পাঠান</button>
+        <button onClick={() => router.push("/daily-report")} className="bg-brand-navy text-white rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Wallet size={20} /> দৈনিক হিসাব</button>
+        <button onClick={() => router.push("/purchase")} className="bg-emerald-700 text-white rounded-xl py-3 px-2 text-sm font-bold flex flex-col items-center gap-1"><Factory size={20} /> মাল কেনা</button>
       </div>
     </div>
   );

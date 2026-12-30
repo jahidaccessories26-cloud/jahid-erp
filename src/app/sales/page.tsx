@@ -154,7 +154,7 @@ function SalesHistoryContent() {
   if (!shopName) {
     return (
       <div className="max-w-xl mx-auto pb-10 px-2">
-        <h2 className="text-2xl font-bold text-brand-navy mb-2">প্রোডাক্ট বিক্রি / Sell Product</h2>
+        <h2 className="text-xl font-bold text-brand-navy mb-2">প্রোডাক্ট বিক্রি / Sell Product</h2>
         <p className="text-lg text-gray-600 mb-5">First, tap your shop:</p>
         <div className="space-y-3">
           {shops.map(s => (
@@ -174,7 +174,7 @@ function SalesHistoryContent() {
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.back()} className="bg-gray-100 p-3 rounded-xl" aria-label="Back"><ArrowLeft size={24} /></button>
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-brand-navy leading-tight">প্রোডাক্ট বিক্রি / Sell Product</h2>
+          <h2 className="text-xl font-bold text-brand-navy leading-tight">প্রোডাক্ট বিক্রি / Sell Product</h2>
           <p className="text-base text-gray-500">{shopName}</p>
         </div>
       </div>
@@ -184,7 +184,7 @@ function SalesHistoryContent() {
         <p className="text-lg font-bold text-brand-navy mb-2">1. Type product name</p>
         <div className="flex items-center gap-2 border-2 border-gray-300 rounded-xl px-3">
           <Search size={26} className="text-gray-400 shrink-0" />
-          <input type="text" placeholder="Example: polish, button, zipper" className="outline-none text-xl w-full py-4" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+          <input type="text" placeholder="Example: polish, button, zipper" className="outline-none text-base w-full py-2.5" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
           {searchTerm && <button onClick={() => setSearchTerm("")} className="text-lg font-bold text-gray-400 px-2" aria-label="Clear">✕</button>}
         </div>
         {searchTerm.trim() && (
@@ -214,10 +214,10 @@ function SalesHistoryContent() {
         <button onClick={handleShare} className="bg-brand-navy text-white px-4 py-4 rounded-2xl text-lg font-bold flex items-center gap-2"><Download size={24}/> PDF</button>
       </div>
 
-      <div className="bg-green-100 text-green-800 p-4 rounded-2xl mb-4 font-bold border border-green-300 text-xl">
+      <div className="bg-green-100 text-green-800 p-3 rounded-xl mb-4 font-bold border border-green-300 text-base">
         Today's Sales ({shopName}): ৳{todayTotal}
       </div>
-      <h3 className="text-xl font-bold text-brand-navy mb-3">বিক্রির তালিকা / Sales List</h3>
+      <h3 className="text-base font-bold text-brand-navy mb-3">বিক্রির তালিকা / Sales List</h3>
 
       {/* */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -271,7 +271,7 @@ function SalesHistoryContent() {
       {showAddSale && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto">
-            <h3 className="text-2xl font-bold mb-1">বিক্রি যোগ করুন / Add Sale</h3><p className="text-base text-gray-500 mb-4">Write quantity and price. Then tap Save Sale.</p>
+            <h3 className="text-lg font-bold mb-1">বিক্রি যোগ করুন / Add Sale</h3><p className="text-base text-gray-500 mb-4">Write quantity and price. Then tap Save Sale.</p>
             <form onSubmit={handleSaveNewSale} className="space-y-3">
               <div>
                 <label className="text-base font-bold text-gray-700">দোকান / Shop</label>
@@ -279,11 +279,11 @@ function SalesHistoryContent() {
               </div>
               <div>
                 <label className="text-base font-bold text-gray-700">প্রোডাক্ট খুঁজুন / Search Product</label>
-                <input type="text" placeholder="Type name..." className="w-full border-2 p-3 rounded-xl mb-1 text-xl" value={prodSearch} onChange={e => { setProdSearch(e.target.value); setShowList(true); setNewSaleData({...newSaleData, productId: "", productName: ""}); }} />
+                <input type="text" placeholder="Type name..." className="w-full border p-2.5 rounded-lg mb-1 text-base" value={prodSearch} onChange={e => { setProdSearch(e.target.value); setShowList(true); setNewSaleData({...newSaleData, productId: "", productName: ""}); }} />
                 {showList && prodSearch && (
                   <div className="w-full max-h-52 overflow-y-auto border rounded bg-white">
                     {searchedProducts.map(p => (
-                      <div key={p.id} onClick={() => { setNewSaleData({...newSaleData, productId: p.id, productName: p.productName, salePrice: p.salePrice ? String(p.salePrice) : "", costPrice: Number(p.costPrice || 0)}); setProdSearch(p.productName); setShowList(false); }} className="p-4 text-lg border-b cursor-pointer hover:bg-blue-50 flex justify-between">
+                      <div key={p.id} onClick={() => { setNewSaleData({...newSaleData, productId: p.id, productName: p.productName, salePrice: p.salePrice ? String(p.salePrice) : "", costPrice: Number(p.costPrice || 0)}); setProdSearch(p.productName); setShowList(false); }} className="p-3 text-base border-b cursor-pointer hover:bg-blue-50 flex justify-between">
                         <div>
                           <p>{p.productName}</p>
                           {(p.size || p.color) && <p className="text-[10px] text-gray-400">{[p.size, p.color].filter(Boolean).join(" • ")}</p>}
@@ -299,11 +299,11 @@ function SalesHistoryContent() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-base font-bold text-gray-700">পরিমাণ / Quantity</label>
-                  <input required type="number" step="any" className="w-full border-2 p-3 rounded-xl text-xl" value={newSaleData.qty} onChange={e => setNewSaleData({...newSaleData, qty: e.target.value})} />
+                  <input required type="number" step="any" className="w-full border p-2.5 rounded-lg text-base" value={newSaleData.qty} onChange={e => setNewSaleData({...newSaleData, qty: e.target.value})} />
                 </div>
                 <div>
                   <label className="text-base font-bold text-gray-700">বিক্রির দাম / Sale Price (৳)</label>
-                  <input required type="number" step="any" placeholder="Sale price" className="w-full border-2 p-3 rounded-xl text-xl" value={newSaleData.salePrice} onChange={e => setNewSaleData({...newSaleData, salePrice: e.target.value})} />
+                  <input required type="number" step="any" placeholder="Sale price" className="w-full border p-2.5 rounded-lg text-base" value={newSaleData.salePrice} onChange={e => setNewSaleData({...newSaleData, salePrice: e.target.value})} />
                   {newSaleData.productId && (
                     <p className={`text-[11px] mt-1 ${Number(newSaleData.salePrice) > 0 && Number(newSaleData.salePrice) < Number(newSaleData.costPrice) ? "text-red-600 font-bold" : "text-gray-500"}`}>
                       Cost price: ৳{newSaleData.costPrice}{Number(newSaleData.salePrice) > 0 && Number(newSaleData.salePrice) < Number(newSaleData.costPrice) ? " — Below cost price, you will lose money!" : ""}
@@ -313,12 +313,12 @@ function SalesHistoryContent() {
               </div>
               <div>
                 <label className="text-base font-bold text-gray-700">Total Amount (৳)</label>
-                <input required type="number" className="w-full border p-2 rounded font-bold text-green-600 text-lg bg-green-50" value={newSaleData.amount} readOnly />
+                <input required type="number" className="w-full border p-2.5 rounded-lg font-bold text-green-600 text-base bg-green-50" value={newSaleData.amount} readOnly />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => { setShowAddSale(false); setShowList(false); }} className="px-5 py-4 border-2 rounded-xl text-lg font-bold">বাতিল / Cancel</button>
-                <button type="submit" className="px-5 py-4 bg-green-600 text-white rounded-xl text-lg font-bold flex-1">বিক্রি সেভ করুন / Save Sale</button>
+                <button type="button" onClick={() => { setShowAddSale(false); setShowList(false); }} className="px-4 py-2.5 border rounded-lg text-base font-bold whitespace-nowrap">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2.5 bg-green-600 text-white rounded-lg text-base font-bold flex-1 whitespace-nowrap">সেভ / Save Sale</button>
               </div>
             </form>
           </div>

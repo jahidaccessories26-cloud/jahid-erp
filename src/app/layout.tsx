@@ -218,7 +218,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <h1 className="text-lg md:text-xl font-bold text-brand-navy flex-1 truncate">{pageTitle}</h1>
               <span className="hidden sm:block text-sm text-gray-500">{userName}{userRole ? ` (${userRole})` : ""}</span>
             </header>
-            <main className="flex-1 overflow-y-auto p-3 pb-24 md:p-6 md:pb-6">
+            <main className="admin-main flex-1 overflow-y-auto p-3 pb-24 md:p-6 md:pb-6">
               {children}
               <footer className="text-center text-sm text-gray-500 py-6">
                 Developed by <a href="https://sourceancode.com" target="_blank" rel="noreferrer" className="font-bold text-brand-navy hover:underline">SourceAnCode</a>

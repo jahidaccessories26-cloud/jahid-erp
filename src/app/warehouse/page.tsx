@@ -267,7 +267,7 @@ export default function WarehousePage() {
           });
         }
       });
-      setMessage(`Success: ${cart.length} items sent to ${selectedShop}!`);
+      setMessage(`Success: ${cart.length} items sent to ${selectedShop}! Warehouse stock decreased, shop stock increased.`);
       setCart([]);
       setCartOpen(false);
     } catch (error: any) {
@@ -521,10 +521,14 @@ export default function WarehousePage() {
     }
   };
 
+  const sentTo = (name: string) => transfers.filter((t: any) => t.type === "Warehouse Transfer" && t.shop === name);
+  const sentPcs = (name: string) => sentTo(name).reduce((a: number, t: any) => a + Number(t.quantity || 0), 0);
+  const sentValue = (name: string) => sentTo(name).reduce((a: number, t: any) => a + Number(t.totalPrice || 0), 0);
+
   return (
     <div className={`max-w-6xl mx-auto ${cart.length > 0 ? "pb-24" : "pb-6"}`}>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold text-brand-navy">ওয়্যারহাউস স্টক / Warehouse Stock</h2>
+        <h2 className="text-xl font-bold text-brand-navy">ওয়্যারহাউস / Warehouse</h2>
         <button onClick={() => { setProdData({ productName: "", category: "", size: "", color: "", qty: "", costPrice: "" }); setShowProdModal(true); }} className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1">
           <Factory size={16} /> Add Production
         </button>
@@ -532,10 +536,24 @@ export default function WarehousePage() {
 
       {message && <div className={`p-3 mb-4 rounded-lg font-medium text-sm ${message.includes("Error") ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>{message}</div>}
 
+      <div className="bg-white border border-[#E8E1CF] rounded-xl p-3 mb-4 text-sm">
+        <p className="font-bold text-brand-navy mb-1">মাল পাঠানো / Send Goods to Shop</p>
+        <p className="text-gray-600">1. নিচের তালিকা থেকে প্রোডাক্টে <b>+</b> চাপ দিন &nbsp; 2. পরিমাণ লিখুন &nbsp; 3. দোকান বেছে <b>মাল পাঠান</b> চাপ দিন। ওয়্যারহাউস স্টক কমবে, দোকানের স্টক বাড়বে।</p>
+        <div className="grid grid-cols-2 gap-2 mt-3">
+          {shops.map((sh: any) => (
+            <div key={sh.id} className="bg-gray-50 rounded-lg p-3">
+              <p className="text-xs text-gray-500">ওয়্যারহাউস → {sh.name}</p>
+              <p className="font-bold text-brand-navy">{sentPcs(sh.name)} pcs · ৳{Math.round(sentValue(sh.name)).toLocaleString("en-IN")}</p>
+              <p className="text-xs text-gray-500">মোট পাঠানো / Total sent</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-6">
         <div className="p-3 border-b bg-gray-50 flex flex-col gap-3">
           <div className="flex justify-between items-center">
-            <h3 className="font-bold text-gray-700 text-sm flex items-center gap-2"><History size={16} /> Recent Activities</h3>
+            <h3 className="font-bold text-gray-700 text-sm flex items-center gap-2"><History size={16} /> মাল পাঠানোর হিসাব / Goods Sent History</h3>
             <button onClick={downloadPDF} className="bg-brand-navy text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-brand-navy/90">
               <Download size={14} /> PDF / Share
             </button>
@@ -602,7 +620,7 @@ export default function WarehousePage() {
                   <span>By: {log.transferredBy || "System"}</span>
                 </div>
                 <div className="text-right">
-                  <span className="bg-gray-100 px-2 py-1 rounded font-medium">{log.shop}</span>
+                  <span className="bg-gray-100 px-2 py-1 rounded font-medium">{log.type === "Warehouse Transfer" ? `ওয়্যারহাউস → ${log.shop}` : log.shop}</span>
                 </div>
               </div>
             </div>
