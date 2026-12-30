@@ -180,10 +180,10 @@ export default function DailyReportPage() {
         if (!name) return alert("Enter name!");
         if (creditors.some(c => c.name === name && c.id !== form.id)) return alert("This name already exists!");
         if (form.id) {
-          await updateDoc(doc(db, "shop_statements", form.id), { name, kind: form.kind });
+          await updateDoc(doc(db, "shop_statements", form.id), { name, kind: form.kind, forShop: form.forShop || "" });
           await Promise.all(debtDocs.filter(d => d.type === "PaidOut" && d.creditorId === form.id).map(d => updateDoc(doc(db, "shop_statements", d.id), { title: name })));
         } else {
-          const ref = await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "Creditor", name, kind: form.kind, amount: 0, date: new Date().toISOString() });
+          const ref = await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "Creditor", name, kind: form.kind, forShop: form.forShop || "", amount: 0, date: new Date().toISOString() });
           if (Number(form.opening) > 0) {
             await addDoc(collection(db, "shop_statements"), { shop: COMPANY, type: "DebtAdd", creditorId: ref.id, amount: Number(form.opening), note: "Old due", date: new Date().toISOString() });
           }
@@ -390,8 +390,8 @@ export default function DailyReportPage() {
 
       {/* */}
       <div className="flex justify-between items-center mb-2">
-        <h3 className="font-bold text-gray-700">Payable List (Who I Have to Pay)</h3>
-        <button onClick={() => openModal("creditor", { id: "", name: "", kind: "Supplier", opening: "" })} className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><PlusCircle size={14} /> New Name</button>
+        <h3 className="font-bold text-gray-700 text-xl">Loan / Payable — Who I Have to Pay</h3>
+        <button onClick={() => openModal("creditor", { id: "", name: "", kind: "Loan", opening: "", forShop: shops[0]?.name || "" })} className="bg-red-600 text-white px-4 py-3 rounded-xl text-base font-bold flex items-center gap-1"><PlusCircle size={20} /> Add Loan / Payable</button>
       </div>
       {creditorInfo.length === 0 && <p className="text-sm text-gray-500 mb-4">No payable or loan added yet.</p>}
       <div className="space-y-2 mb-6">
@@ -402,20 +402,20 @@ export default function DailyReportPage() {
               <div className="p-3 flex justify-between items-start">
                 <div>
                   <p className="font-bold text-brand-navy">{c.name}</p>
-                  <p className="text-xs text-gray-500">{KINDS[c.kind] || "Other"}</p>
+                  <p className="text-base text-gray-500">{KINDS[c.kind] || "Other"} • {c.forShop || "Shop not set"}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-[11px] text-gray-500">Due</p>
                   <p className={`font-bold text-lg ${c.balance > 0 ? "text-red-600" : "text-green-600"}`}>{money(c.balance)}</p>
                   <div className="flex gap-1 justify-end mt-1">
-                    <button onClick={() => openModal("creditor", { id: c.id, name: c.name, kind: c.kind || "Supplier", opening: "" })} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={13} /></button>
+                    <button onClick={() => openModal("creditor", { id: c.id, name: c.name, kind: c.kind || "Supplier", opening: "", forShop: c.forShop || "" })} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={13} /></button>
                     <button onClick={() => deleteCreditor(c)} className="p-1.5 text-red-600 bg-red-50 rounded"><Trash2 size={13} /></button>
                   </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 px-3 pb-3">
                 <button onClick={() => openModal("debt", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "" })} className="bg-orange-500 text-white py-2 rounded-lg text-sm font-bold">+ Add Payable</button>
-                <button onClick={() => openModal("pay", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "", shop: shops[0]?.name || "" })} className="bg-green-600 text-white py-2 rounded-lg text-sm font-bold">I Paid</button>
+                <button onClick={() => openModal("pay", { creditorId: c.id, creditorName: c.name, date: todayStr(), amount: "", note: "", shop: c.forShop || shops[0]?.name || "" })} className="bg-green-600 text-white py-2 rounded-lg text-sm font-bold">I Paid</button>
               </div>
               <button onClick={() => setOpenCreditor(isOpen ? "" : c.id)} className="w-full border-t py-2 text-xs text-gray-600 flex items-center justify-center gap-1">
                 {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} View Details ({c.entries.length})
@@ -453,10 +453,19 @@ export default function DailyReportPage() {
             <form onSubmit={handleModalSave} className="space-y-3">
               {modal === "creditor" && (
                 <>
-                  <div><label className="text-xs font-medium">Name (who to pay)</label><input required className="w-full border p-2 rounded" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
+                  <div><label className="text-base font-bold">Name (who to pay)</label><input required className="w-full border-2 p-3 rounded-xl text-lg" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
                   <div>
-                    <label className="text-xs font-medium">Type</label>
-                    <select className="w-full border p-2 rounded" value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}>
+                    <label className="text-base font-bold">Which shop's loan / payable?</label>
+                    <div className="grid grid-cols-2 gap-2 mt-1">
+                      {shops.map(sh => (
+                        <button type="button" key={sh.id} onClick={() => setForm({ ...form, forShop: sh.name })}
+                          className={`py-4 rounded-xl text-lg font-bold border-2 ${form.forShop === sh.name ? "bg-brand-navy text-white border-brand-navy" : "bg-white text-brand-navy border-gray-300"}`}>{sh.name}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-base font-bold">Type</label>
+                    <select className="w-full border-2 p-3 rounded-xl text-lg" value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}>
                       {Object.keys(KINDS).map(k => <option key={k} value={k}>{KINDS[k]}</option>)}
                     </select>
                   </div>

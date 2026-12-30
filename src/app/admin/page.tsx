@@ -43,6 +43,7 @@ export default function HomePage() {
   const [todayParty, setTodayParty] = useState<any[]>([]);
   const [allParty, setAllParty] = useState<any[]>([]);
   const [samples, setSamples] = useState<any[]>([]);
+  const [debtDocs, setDebtDocs] = useState<any[]>([]);
   const [fresh, setFresh] = useState(false);
   const [cache, setCache] = useState<any>(null);
   const ready = useRef<any>({});
@@ -71,6 +72,7 @@ export default function HomePage() {
       onSnapshot(query(collection(db, "buyer_orders"), where("date", ">=", startIso)), s => { setTodayParty(s.docs.map(d => ({ id: d.id, ...d.data() }))); mark("party"); }),
       onSnapshot(query(collection(db, "buyer_orders")), s => setAllParty(s.docs.map(d => d.data()))),
       onSnapshot(query(collection(db, "samples")), s => setSamples(s.docs.map(d => d.data()))),
+      onSnapshot(query(collection(db, "shop_statements"), where("type", "in", ["Creditor", "DebtAdd", "PaidOut"])), s => setDebtDocs(s.docs.map(d => ({ id: d.id, ...d.data() })))),
     ];
     return () => subs.forEach(u => u());
   }, []);
@@ -81,9 +83,9 @@ export default function HomePage() {
     live.warehouse.value += Number(v.stock || 0) * Number(v.costPrice || 0);
     live.warehouse.count += 1;
   }));
-  shops.forEach(s => { live.shops[s.name] = { sales: 0, party: 0, stock: 0 }; });
+  shops.forEach(s => { live.shops[s.name] = { sales: 0, party: 0, stock: 0, expense: 0 }; });
   shopInv.forEach(i => { const r = live.shops[i.shop]; if (r) r.stock += Number(i.stock || 0) * Number(i.costPrice || 0); });
-  todayStatements.forEach(s => { const r = live.shops[s.shop]; if (r && s.type === "Sale") r.sales += Number(s.amount || 0); });
+  todayStatements.forEach(s => { const r = live.shops[s.shop]; if (!r) return; if (s.type === "Sale") r.sales += Number(s.amount || 0); if (s.type === "Expense") r.expense += Number(s.amount || 0); });
   todayParty.forEach(t => { const r = live.shops[t.shop]; if (r && t.type === "Delivery") r.party += Number(t.amount || 0); });
 
   // Cache fresh data on the phone for a fast next load
@@ -105,10 +107,20 @@ export default function HomePage() {
     return fresh || sameDay ? r : { stock: r.stock };
   };
 
-  // Owner's at-a-glance numbers
-  const partyDue = allParty.filter(t => t.type === "Delivery").reduce((a, t) => a + Number(t.amount || 0), 0)
-    - allParty.filter(t => t.type === "Payment").reduce((a, t) => a + Number(t.amount || 0), 0);
-  const todaySalesTotal = Object.values(live.shops).reduce((a: number, r: any) => a + Number(r.sales || 0) + Number(r.party || 0), 0);
+  // Party due: always separate per shop, never combined
+  const partyDueByShop = (name: string) =>
+    allParty.filter(t => t.shop === name && t.type === "Delivery").reduce((a, t) => a + Number(t.amount || 0), 0)
+    - allParty.filter(t => t.shop === name && t.type === "Payment").reduce((a, t) => a + Number(t.amount || 0), 0);
+  const partyDueNoShop =
+    allParty.filter(t => !t.shop && t.type === "Delivery").reduce((a, t) => a + Number(t.amount || 0), 0)
+    - allParty.filter(t => !t.shop && t.type === "Payment").reduce((a, t) => a + Number(t.amount || 0), 0);
+  // Loan / payable: per shop (creditor.shop), old entries without shop shown separately
+  const creditors = debtDocs.filter(d => d.type === "Creditor");
+  const creditorBalance = (c: any) =>
+    debtDocs.filter(d => d.type === "DebtAdd" && d.creditorId === c.id).reduce((a, d) => a + Number(d.amount || 0), 0)
+    - debtDocs.filter(d => d.type === "PaidOut" && d.creditorId === c.id).reduce((a, d) => a + Number(d.amount || 0), 0);
+  const loanByShop = (name: string) => creditors.filter(c => c.forShop === name).reduce((a, c) => a + creditorBalance(c), 0);
+  const loanNoShop = creditors.filter(c => !c.forShop).reduce((a, c) => a + creditorBalance(c), 0);
   const sampleRunning = samples.filter(x => !["Approved", "Rejected"].includes(x.currentStatus)).length;
   const sampleByShop = (name: string) => samples.filter(x => x.shop === name && !["Approved", "Rejected"].includes(x.currentStatus)).length;
 
@@ -147,29 +159,32 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* At a glance */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <div onClick={() => router.push("/buyer-statement")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
-          <div className="flex items-center gap-2 text-red-600 mb-1"><Users size={18} /><p className="text-xs font-bold text-gray-500">Total Party Due</p></div>
-          <p className="text-xl md:text-2xl font-bold text-red-600">{money(partyDue)}</p>
-          <p className="text-[11px] text-gray-400 mt-0.5">Receivable from all parties</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-          <div className="flex items-center gap-2 text-green-600 mb-1"><TrendingUp size={18} /><p className="text-xs font-bold text-gray-500">Today's Total Sale</p></div>
-          <p className="text-xl md:text-2xl font-bold text-green-700">{fresh ? money(todaySalesTotal) : "…"}</p>
-          <p className="text-[11px] text-gray-400 mt-0.5">Two shops: local + party bill</p>
-        </div>
-        <div onClick={() => router.push("/samples")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
-          <div className="flex items-center gap-2 text-brand-navy mb-1"><Box size={18} /><p className="text-xs font-bold text-gray-500">Running Samples</p></div>
-          <p className="text-xl md:text-2xl font-bold text-brand-navy">{sampleRunning}</p>
-          <p className="text-[11px] text-gray-400 mt-0.5">{shopList.map((sh: any) => `${sh.name}: ${sampleByShop(sh.name)}`).join(" · ") || "Both shops together"}</p>
-        </div>
-        <div onClick={() => router.push("/warehouse")} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 cursor-pointer hover:shadow-md transition">
-          <div className="flex items-center gap-2 text-[#9A7B1E] mb-1"><Package size={18} /><p className="text-xs font-bold text-gray-500">Warehouse Stock</p></div>
-          <p className="text-xl md:text-2xl font-bold text-brand-navy"><Num value={wh?.value} /></p>
-          <p className="text-[11px] text-gray-400 mt-0.5">{wh ? `${wh.count} items (with size/colour)` : "Loading..."}</p>
-        </div>
+      {/* Big easy buttons: tap and work */}
+      <div className="grid grid-cols-2 gap-3 mb-5">
+        <button onClick={() => router.push("/sales")} className="bg-green-600 text-white rounded-2xl py-5 text-xl font-bold flex flex-col items-center gap-1 shadow-sm">
+          <ShoppingCart size={30} /> Sell Product
+        </button>
+        <button onClick={() => router.push("/buyer-statement")} className="bg-blue-700 text-white rounded-2xl py-5 text-xl font-bold flex flex-col items-center gap-1 shadow-sm">
+          <Users size={30} /> Party / Buyer
+        </button>
+        <button onClick={() => router.push("/samples")} className="bg-white border-2 border-brand-navy text-brand-navy rounded-2xl py-4 text-lg font-bold flex flex-col items-center gap-1">
+          <Box size={26} /> Samples ({sampleRunning} running)
+        </button>
+        <button onClick={() => router.push("/warehouse")} className="bg-white border-2 border-[#C9A227] text-brand-navy rounded-2xl py-4 text-lg font-bold flex flex-col items-center gap-1">
+          <Package size={26} /> Warehouse Stock
+          <span className="text-base"><Num value={wh?.value} /></span>
+        </button>
       </div>
+
+      <h2 className="text-xl font-bold text-brand-navy mb-1">Shop Accounts — Separate</h2>
+      <p className="text-base text-gray-500 mb-3">Mirpur and Sadarghat money is never mixed. Tap a shop to open it.</p>
+      {(partyDueNoShop !== 0 || loanNoShop !== 0) && (
+        <div className="bg-yellow-50 border border-yellow-300 rounded-2xl p-4 mb-4 text-base">
+          <p className="font-bold text-yellow-800">Old entries — shop not set yet</p>
+          {partyDueNoShop !== 0 && <p>Party due (shop not set): <b>{money(partyDueNoShop)}</b></p>}
+          {loanNoShop !== 0 && <p>Loan / payable (shop not set): <b>{money(loanNoShop)}</b> — open Daily Report and edit the name to set the shop.</p>}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Warehouse card */}
@@ -212,17 +227,29 @@ export default function HomePage() {
               <div className="p-4 space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-green-50 rounded-xl p-3">
-                    <p className="text-[11px] text-gray-500">Today's Local Sale</p>
+                    <p className="text-sm text-gray-600">Today's Local Sale</p>
                     <p className="font-bold text-green-700"><Num value={st.sales} /></p>
                   </div>
                   <div className="bg-blue-50 rounded-xl p-3">
-                    <p className="text-[11px] text-gray-500">Today's Party Bill</p>
+                    <p className="text-sm text-gray-600">Today's Party Bill</p>
                     <p className="font-bold text-blue-700"><Num value={st.party} /></p>
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-xs text-gray-500">Stock Value</span>
-                  <b className="text-brand-navy"><Num value={st.stock} /></b>
+                  <span className="text-sm text-gray-600">Stock Value</span>
+                  <b className="text-brand-navy text-lg"><Num value={st.stock} /></b>
+                </div>
+                <div className="bg-red-50 rounded-xl p-3 flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Party Due (this shop)</span>
+                  <b className="text-red-600 text-lg">{money(partyDueByShop(shop.name))}</b>
+                </div>
+                <div className="bg-orange-50 rounded-xl p-3 flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Loan / Payable (this shop)</span>
+                  <b className="text-orange-700 text-lg">{money(loanByShop(shop.name))}</b>
+                </div>
+                <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Today's Expense</span>
+                  <b className="text-brand-navy text-lg"><Num value={st.expense} /></b>
                 </div>
                 <div className="flex justify-between items-center text-sm px-1">
                   <span className="text-gray-500 flex items-center gap-1"><Box size={14} /> Running Samples</span>
