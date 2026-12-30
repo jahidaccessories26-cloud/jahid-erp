@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import { db } from "../../lib/firebase";
+import { addPdfFooter } from "../../lib/pdfFooter";
 import { collection, onSnapshot, query, where, doc, updateDoc, deleteDoc, addDoc } from "firebase/firestore";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Edit, Trash2, Share2 } from "lucide-react";
@@ -216,9 +217,11 @@ function ShopStatementContent() {
     addSection("Purchases", ["Date", "Details", "Note", "Amount"], byDate(purchases).map(s => [fmt(s.date), s.title || "", s.note || "", s.amount || 0]), sum(purchases));
 
     const fileName = `Accounts_${shop}_${mode === "day" ? dayVal : monthVal}.pdf`;
+    addPdfFooter(pdf);
     const file = new File([pdf.output("blob")], fileName, { type: "application/pdf" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: "Shop Accounts" }); } catch (e) {}
+    addPdfFooter(pdf);
     } else { pdf.save(fileName); }
   };
 

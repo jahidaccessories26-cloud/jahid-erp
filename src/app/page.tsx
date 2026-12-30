@@ -178,6 +178,7 @@ export default function PublicHome() {
             <div>{ADDRESS} · {PHONE}</div>
             <div>{EMAIL} · jahidaccessories.com</div>
             <div className="mt-2">© {new Date().getFullYear()} Jahid Accessories</div>
+            <div className="mt-1">Developed by <a href="https://sourceancode.com" target="_blank" rel="noreferrer" className="font-bold text-[#C9A227] hover:underline">SourceAnCode</a></div>
           </div>
         </div>
       </footer>

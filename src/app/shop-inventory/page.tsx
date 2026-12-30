@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { db, auth } from "../../lib/firebase";
+import { addPdfFooter } from "../../lib/pdfFooter";
 import { collection, onSnapshot, query, doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { Package, Search, ArrowLeft, Store, Edit, X, DollarSign, Trash2, Filter, Download, FileSpreadsheet } from "lucide-react";
@@ -117,6 +118,7 @@ export default function ShopInventoryPage() {
       headStyles: { fillColor: [31, 45, 92] },
     });
 
+    addPdfFooter(doc);
     const pdfBlob = doc.output('blob');
     const file = new File([pdfBlob], `${selectedShop}_Stock_${Date.now()}.pdf`, { type: 'application/pdf' });
 
@@ -125,6 +127,7 @@ export default function ShopInventoryPage() {
         await navigator.share({ files: [file], title: 'Shop Stock', text: `Stock report for ${selectedShop}` });
       } catch (error) { console.log('Share canceled', error); }
     } else {
+      addPdfFooter(doc);
       doc.save(`${selectedShop}_Stock_${Date.now()}.pdf`);
     }
   };

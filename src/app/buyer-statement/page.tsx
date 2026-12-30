@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import { db } from "../../lib/firebase";
+import { addPdfFooter } from "../../lib/pdfFooter";
 import { collection, onSnapshot, query, where, getDocs, doc, updateDoc, deleteDoc, addDoc, increment } from "firebase/firestore";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, ArrowLeft, PlusCircle, Edit, Trash2, Building, Share2, Wallet, ShoppingBag, ChevronDown, ChevronUp } from "lucide-react";
@@ -362,9 +363,11 @@ function BuyerStatementContent() {
     }
 
     const fileName = `Statement_${selectedBuyer.companyName || ""}_${selectedBuyer.name}.pdf`;
+    addPdfFooter(pdf);
     const file = new File([pdf.output("blob")], fileName, { type: "application/pdf" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: "Party Statement - Jahid Accessories" }); } catch (e) {}
+    addPdfFooter(pdf);
     } else { pdf.save(fileName); }
   };
 

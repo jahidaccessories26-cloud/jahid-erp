@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { db, auth } from "../../lib/firebase";
+import { addPdfFooter } from "../../lib/pdfFooter";
 import { collection, onSnapshot, query, where, doc, getDoc, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Share2, Edit, Trash2, ChevronDown, ChevronUp, PlusCircle } from "lucide-react";
@@ -272,9 +273,11 @@ export default function DailyReportPage() {
     }
 
     const fileName = `Daily_Report_${mode === "day" ? dayVal : monthVal}.pdf`;
+    addPdfFooter(pdf);
     const file = new File([pdf.output("blob")], fileName, { type: "application/pdf" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: "Daily Report" }); } catch (e) {}
+    addPdfFooter(pdf);
     } else { pdf.save(fileName); }
   };
 

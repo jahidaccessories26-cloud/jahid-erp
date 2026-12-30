@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import { db } from "../../lib/firebase";
+import { addPdfFooter } from "../../lib/pdfFooter";
 import { collection, onSnapshot, query, doc, updateDoc, deleteDoc, orderBy, addDoc, increment } from "firebase/firestore";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, ArrowLeft, Download, Store, Edit, Trash2, PlusCircle } from "lucide-react";
@@ -133,6 +134,7 @@ function SalesHistoryContent() {
     doc.text(`Sales History - ${shopName}`, 14, 15);
     const tableData = filteredSales.map(s => [new Date(s.date).toLocaleDateString(), s.title, s.qty || "-", s.price || "-", `৳${s.amount}`]);
     autoTable(doc, { head: [['Date', 'Product', 'Qty', 'Price', 'Total']], body: tableData, startY: 25 });
+    addPdfFooter(doc);
     doc.save(`Sales_${Date.now()}.pdf`);
   };
 

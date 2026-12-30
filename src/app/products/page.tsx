@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { db } from "../../lib/firebase";
+import { addPdfFooter } from "../../lib/pdfFooter";
 import { collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, addDoc } from "firebase/firestore";
 import { Package, Search, Edit, Trash2, X, PlusCircle, Download, FileSpreadsheet, Folder, ChevronRight, ArrowLeft, Plus } from "lucide-react";
 import jsPDF from "jspdf";
@@ -84,10 +85,12 @@ export default function ProductsPage() {
       head: [['Product', 'Size', 'Color', 'Stock', 'Cost Price']],
       body: tableData, startY: 25, styles: { fontSize: 8 }, headStyles: { fillColor: [31, 45, 92] },
     });
+    addPdfFooter(doc);
     const pdfBlob = doc.output('blob');
     const file = new File([pdfBlob], `Products.pdf`, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'Products' }); } catch (e) { console.log(e); }
+    addPdfFooter(doc);
     } else { doc.save(`Products.pdf`); }
   };
 

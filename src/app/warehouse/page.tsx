@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { db, auth } from "../../lib/firebase";
+import { addPdfFooter } from "../../lib/pdfFooter";
 import {
   collection, onSnapshot, query, orderBy, doc, updateDoc, addDoc,
   increment, getDoc, setDoc, deleteDoc, runTransaction,
@@ -150,6 +151,7 @@ export default function WarehousePage() {
       headStyles: { fillColor: [31, 45, 92] },
     });
 
+    addPdfFooter(doc);
     const pdfBlob = doc.output('blob');
     const file = new File([pdfBlob], `Warehouse_Report_${Date.now()}.pdf`, { type: 'application/pdf' });
 
@@ -162,6 +164,7 @@ export default function WarehousePage() {
         });
       } catch (error) { console.log('Share canceled or failed', error); }
     } else {
+      addPdfFooter(doc);
       doc.save(`Warehouse_Report_${Date.now()}.pdf`);
     }
   };
