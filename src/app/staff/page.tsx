@@ -101,7 +101,7 @@ export default function StaffPage() {
         <form onSubmit={handleAddStaff} className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
           <input required type="text" placeholder="Full Name" className="border p-2 rounded-lg" value={name} onChange={(e) => setName(e.target.value)} />
           <input required type="email" placeholder="Email" className="border p-2 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input required type="password" placeholder="Password" className="border p-2 rounded-lg" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input required type="password" placeholder="পাসওয়ার্ড / Password" className="border p-2 rounded-lg" value={password} onChange={(e) => setPassword(e.target.value)} />
           
           <select className="border p-2 rounded-lg" value={role} onChange={(e) => setRole(e.target.value)}>
             {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
@@ -119,11 +119,11 @@ export default function StaffPage() {
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>
-              <th className="px-4 py-3 font-semibold text-gray-600">Name</th>
-              <th className="px-4 py-3 font-semibold text-gray-600">Email</th>
-              <th className="px-4 py-3 font-semibold text-gray-600">Role</th>
-              <th className="px-4 py-3 font-semibold text-gray-600">Shop</th>
-              <th className="px-4 py-3 font-semibold text-gray-600 text-right">Action</th>
+              <th className="px-4 py-3 font-semibold text-gray-600">নাম / Name</th>
+              <th className="px-4 py-3 font-semibold text-gray-600">ইমেইল / Email</th>
+              <th className="px-4 py-3 font-semibold text-gray-600">পদ / Role</th>
+              <th className="px-4 py-3 font-semibold text-gray-600">দোকান / Shop</th>
+              <th className="px-4 py-3 font-semibold text-gray-600 text-right">কাজ / Action</th>
             </tr>
           </thead>
           <tbody>
@@ -150,7 +150,7 @@ export default function StaffPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-brand-navy">Edit Staff</h3>
+              <h3 className="font-bold text-brand-navy">ঠিক করুন / Edit Staff</h3>
               <button onClick={() => setEditingStaff(null)}><X size={20} className="text-gray-400 hover:text-red-500"/></button>
             </div>
             
@@ -161,7 +161,7 @@ export default function StaffPage() {
               </div>
               
               <div>
-                <label className="block text-xs font-medium mb-1">Role</label>
+                <label className="block text-xs font-medium mb-1">পদ / Role</label>
                 <select className="w-full border p-2 rounded-lg" value={editRole} onChange={(e) => setEditRole(e.target.value)}>
                   {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
@@ -178,8 +178,8 @@ export default function StaffPage() {
             </div>
 
             <div className="flex justify-end gap-2 mt-5">
-              <button onClick={() => setEditingStaff(null)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-              <button onClick={handleUpdateRole} className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">Update</button>
+              <button onClick={() => setEditingStaff(null)} className="px-4 py-2 border rounded-lg text-sm">বাতিল / Cancel</button>
+              <button onClick={handleUpdateRole} className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">আপডেট / Update</button>
             </div>
           </div>
         </div>

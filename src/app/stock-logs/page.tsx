@@ -71,9 +71,9 @@ export default function StockLogsPage() {
             <thead className="bg-gray-100 text-gray-600">
               <tr>
                 <th className="px-4 py-3 font-semibold">Date & Time</th>
-                <th className="px-4 py-3 font-semibold">Type</th>
-                <th className="px-4 py-3 font-semibold">Product Details</th>
-                <th className="px-4 py-3 font-semibold text-right">Quantity</th>
+                <th className="px-4 py-3 font-semibold">ধরন / Type</th>
+                <th className="px-4 py-3 font-semibold">প্রোডাক্টের বিবরণ / Product Details</th>
+                <th className="px-4 py-3 font-semibold text-right">পরিমাণ / Quantity</th>
               </tr>
             </thead>
             <tbody>

@@ -154,7 +154,7 @@ function SalesHistoryContent() {
   if (!shopName) {
     return (
       <div className="max-w-xl mx-auto pb-10 px-2">
-        <h2 className="text-2xl font-bold text-brand-navy mb-2">Sell Product</h2>
+        <h2 className="text-2xl font-bold text-brand-navy mb-2">প্রোডাক্ট বিক্রি / Sell Product</h2>
         <p className="text-lg text-gray-600 mb-5">First, tap your shop:</p>
         <div className="space-y-3">
           {shops.map(s => (
@@ -174,7 +174,7 @@ function SalesHistoryContent() {
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.back()} className="bg-gray-100 p-3 rounded-xl" aria-label="Back"><ArrowLeft size={24} /></button>
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-brand-navy leading-tight">Sell Product</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-brand-navy leading-tight">প্রোডাক্ট বিক্রি / Sell Product</h2>
           <p className="text-base text-gray-500">{shopName}</p>
         </div>
       </div>
@@ -217,7 +217,7 @@ function SalesHistoryContent() {
       <div className="bg-green-100 text-green-800 p-4 rounded-2xl mb-4 font-bold border border-green-300 text-xl">
         Today's Sales ({shopName}): ৳{todayTotal}
       </div>
-      <h3 className="text-xl font-bold text-brand-navy mb-3">Sales List</h3>
+      <h3 className="text-xl font-bold text-brand-navy mb-3">বিক্রির তালিকা / Sales List</h3>
 
       {/* */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -246,7 +246,7 @@ function SalesHistoryContent() {
         {/* */}
         <table className="w-full text-left text-sm hidden md:table">
           <thead className="bg-brand-navy text-white">
-            <tr><th className="px-3 py-3">Date</th><th className="px-3 py-3">Product</th><th className="px-3 py-3 text-center">Qty</th><th className="px-3 py-3 text-right">Price</th><th className="px-3 py-3 text-right">Total</th><th className="px-3 py-3 text-center">Action</th></tr>
+            <tr><th className="px-3 py-3">তারিখ / Date</th><th className="px-3 py-3">প্রোডাক্ট / Product</th><th className="px-3 py-3 text-center">পরিমাণ / Qty</th><th className="px-3 py-3 text-right">দাম / Price</th><th className="px-3 py-3 text-right">মোট / Total</th><th className="px-3 py-3 text-center">কাজ / Action</th></tr>
           </thead>
           <tbody>
             {filteredSales.length === 0 && <tr><td colSpan={6} className="text-center py-4 text-gray-500">No transactions.</td></tr>}
@@ -271,14 +271,14 @@ function SalesHistoryContent() {
       {showAddSale && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto">
-            <h3 className="text-2xl font-bold mb-1">Add Sale</h3><p className="text-base text-gray-500 mb-4">Write quantity and price. Then tap Save Sale.</p>
+            <h3 className="text-2xl font-bold mb-1">বিক্রি যোগ করুন / Add Sale</h3><p className="text-base text-gray-500 mb-4">Write quantity and price. Then tap Save Sale.</p>
             <form onSubmit={handleSaveNewSale} className="space-y-3">
               <div>
-                <label className="text-base font-bold text-gray-700">Shop</label>
+                <label className="text-base font-bold text-gray-700">দোকান / Shop</label>
                 <div className="w-full border p-2 rounded bg-gray-50 text-brand-navy font-medium">{shopName}</div>
               </div>
               <div>
-                <label className="text-base font-bold text-gray-700">Search Product</label>
+                <label className="text-base font-bold text-gray-700">প্রোডাক্ট খুঁজুন / Search Product</label>
                 <input type="text" placeholder="Type name..." className="w-full border-2 p-3 rounded-xl mb-1 text-xl" value={prodSearch} onChange={e => { setProdSearch(e.target.value); setShowList(true); setNewSaleData({...newSaleData, productId: "", productName: ""}); }} />
                 {showList && prodSearch && (
                   <div className="w-full max-h-52 overflow-y-auto border rounded bg-white">
@@ -298,11 +298,11 @@ function SalesHistoryContent() {
               
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-base font-bold text-gray-700">Quantity</label>
+                  <label className="text-base font-bold text-gray-700">পরিমাণ / Quantity</label>
                   <input required type="number" step="any" className="w-full border-2 p-3 rounded-xl text-xl" value={newSaleData.qty} onChange={e => setNewSaleData({...newSaleData, qty: e.target.value})} />
                 </div>
                 <div>
-                  <label className="text-base font-bold text-gray-700">Sale Price (৳)</label>
+                  <label className="text-base font-bold text-gray-700">বিক্রির দাম / Sale Price (৳)</label>
                   <input required type="number" step="any" placeholder="Sale price" className="w-full border-2 p-3 rounded-xl text-xl" value={newSaleData.salePrice} onChange={e => setNewSaleData({...newSaleData, salePrice: e.target.value})} />
                   {newSaleData.productId && (
                     <p className={`text-[11px] mt-1 ${Number(newSaleData.salePrice) > 0 && Number(newSaleData.salePrice) < Number(newSaleData.costPrice) ? "text-red-600 font-bold" : "text-gray-500"}`}>
@@ -317,8 +317,8 @@ function SalesHistoryContent() {
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => { setShowAddSale(false); setShowList(false); }} className="px-5 py-4 border-2 rounded-xl text-lg font-bold">Cancel</button>
-                <button type="submit" className="px-5 py-4 bg-green-600 text-white rounded-xl text-lg font-bold flex-1">Save Sale</button>
+                <button type="button" onClick={() => { setShowAddSale(false); setShowList(false); }} className="px-5 py-4 border-2 rounded-xl text-lg font-bold">বাতিল / Cancel</button>
+                <button type="submit" className="px-5 py-4 bg-green-600 text-white rounded-xl text-lg font-bold flex-1">বিক্রি সেভ করুন / Save Sale</button>
               </div>
             </form>
           </div>
@@ -329,17 +329,17 @@ function SalesHistoryContent() {
       {editingSale && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm">
-            <h3 className="text-lg font-bold mb-4">Edit Sale</h3>
+            <h3 className="text-lg font-bold mb-4">বিক্রি ঠিক করুন / Edit Sale</h3>
             <form onSubmit={handleUpdate} className="space-y-3">
-              <div><label className="text-xs">Product</label><input readOnly className="w-full border p-2 rounded bg-gray-100 text-gray-600" value={editData.title} /></div>
+              <div><label className="text-xs">প্রোডাক্ট / Product</label><input readOnly className="w-full border p-2 rounded bg-gray-100 text-gray-600" value={editData.title} /></div>
               <div className="grid grid-cols-2 gap-2">
-                <div><label className="text-xs">Quantity</label><input required type="number" step="any" className="w-full border p-2 rounded" value={editData.qty} onChange={e => setEditData({...editData, qty: Number(e.target.value), amount: Number(e.target.value) * Number(editData.price || 0)})} /></div>
-                <div><label className="text-xs">Sale Price</label><input required type="number" step="any" className="w-full border p-2 rounded" value={editData.price} onChange={e => setEditData({...editData, price: Number(e.target.value), amount: Number(editData.qty || 0) * Number(e.target.value)})} /></div>
+                <div><label className="text-xs">পরিমাণ / Quantity</label><input required type="number" step="any" className="w-full border p-2 rounded" value={editData.qty} onChange={e => setEditData({...editData, qty: Number(e.target.value), amount: Number(e.target.value) * Number(editData.price || 0)})} /></div>
+                <div><label className="text-xs">বিক্রির দাম / Sale Price</label><input required type="number" step="any" className="w-full border p-2 rounded" value={editData.price} onChange={e => setEditData({...editData, price: Number(e.target.value), amount: Number(editData.qty || 0) * Number(e.target.value)})} /></div>
               </div>
-              <div><label className="text-xs">Total Amount</label><input required type="number" step="any" className="w-full border p-2 rounded font-bold text-green-600" value={editData.amount} onChange={e => setEditData({...editData, amount: Number(e.target.value)})} /></div>
+              <div><label className="text-xs">মোট টাকা / Total Amount</label><input required type="number" step="any" className="w-full border p-2 rounded font-bold text-green-600" value={editData.amount} onChange={e => setEditData({...editData, amount: Number(e.target.value)})} /></div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setEditingSale(null)} className="px-4 py-2 border rounded">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">Save</button>
+                <button type="button" onClick={() => setEditingSale(null)} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">সেভ করুন / Save</button>
               </div>
             </form>
           </div>

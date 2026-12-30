@@ -524,7 +524,7 @@ export default function WarehousePage() {
   return (
     <div className={`max-w-6xl mx-auto ${cart.length > 0 ? "pb-24" : "pb-6"}`}>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold text-brand-navy">Warehouse Stock</h2>
+        <h2 className="text-2xl font-bold text-brand-navy">ওয়্যারহাউস স্টক / Warehouse Stock</h2>
         <button onClick={() => { setProdData({ productName: "", category: "", size: "", color: "", qty: "", costPrice: "" }); setShowProdModal(true); }} className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1">
           <Factory size={16} /> Add Production
         </button>
@@ -543,7 +543,7 @@ export default function WarehousePage() {
 
           <div className="flex flex-col md:flex-row gap-2">
             <select className="text-xs font-medium outline-none bg-white border rounded-lg px-2 py-1.5 flex-1" value={historyShopFilter} onChange={(e) => setHistoryShopFilter(e.target.value)}>
-              <option value="All">All Shops</option>
+              <option value="All">সব দোকান / All Shops</option>
               {shops.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
             </select>
             <div className="flex items-center gap-1 bg-white border rounded-lg px-2 py-1 flex-1">
@@ -629,7 +629,7 @@ export default function WarehousePage() {
             <div className="flex-1 overflow-x-auto">
               <table className="w-full text-sm text-left mb-3">
                 <thead className="text-xs text-gray-500 uppercase bg-gray-50">
-                  <tr><th className="px-2 py-2">Size/Color</th><th className="px-2 py-2 text-right">Stock</th><th className="px-2 py-2 text-center">Action</th></tr>
+                  <tr><th className="px-2 py-2">Size/Color</th><th className="px-2 py-2 text-right">স্টক / Stock</th><th className="px-2 py-2 text-center">কাজ / Action</th></tr>
                 </thead>
                 <tbody>
                   {product.variations.map((v: any, i: number) => (
@@ -736,20 +736,20 @@ export default function WarehousePage() {
                 )}
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Category</label>
+                <label className="block text-xs font-medium mb-1">ক্যাটাগরি / Category</label>
                 <select required className="w-full border p-2 rounded-lg text-sm" value={prodData.category} onChange={(e) => setProdData({ ...prodData, category: e.target.value })}>
                   <option value="" disabled>-- Select Category --</option>
                   {allCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <div><label className="block text-xs font-medium mb-1">Size</label><input required placeholder="e.g. 5 MM" className="w-full border p-2 rounded-lg text-sm" value={prodData.size} onChange={(e) => setProdData({ ...prodData, size: e.target.value })} /></div>
-                <div><label className="block text-xs font-medium mb-1">Color</label><input required placeholder="e.g. Black" className="w-full border p-2 rounded-lg text-sm" value={prodData.color} onChange={(e) => setProdData({ ...prodData, color: e.target.value })} /></div>
+                <div><label className="block text-xs font-medium mb-1">সাইজ / Size</label><input required placeholder="e.g. 5 MM" className="w-full border p-2 rounded-lg text-sm" value={prodData.size} onChange={(e) => setProdData({ ...prodData, size: e.target.value })} /></div>
+                <div><label className="block text-xs font-medium mb-1">রঙ / Color</label><input required placeholder="e.g. Black" className="w-full border p-2 rounded-lg text-sm" value={prodData.color} onChange={(e) => setProdData({ ...prodData, color: e.target.value })} /></div>
               </div>
               <div><label className="block text-xs font-medium mb-1">Production Quantity (pcs)</label><input required type="number" min="0" step="any" className="w-full border p-2 rounded-lg text-sm font-bold" value={prodData.qty} onChange={(e) => setProdData({ ...prodData, qty: e.target.value })} /></div>
               <div><label className="block text-xs font-medium mb-1">Cost Price (Tk)</label><input type="number" min="0" step="any" className="w-full border p-2 rounded-lg text-sm" value={prodData.costPrice} onChange={(e) => setProdData({ ...prodData, costPrice: e.target.value })} /></div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowProdModal(false)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
+                <button type="button" onClick={() => setShowProdModal(false)} className="px-4 py-2 border rounded-lg text-sm">বাতিল / Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm">Add to Stock</button>
               </div>
             </form>
@@ -761,13 +761,13 @@ export default function WarehousePage() {
       {showEditModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl shadow-2xl w-full max-w-sm">
-            <h3 className="text-lg font-bold text-brand-navy mb-4">Edit Warehouse Stock</h3>
+            <h3 className="text-lg font-bold text-brand-navy mb-4">ঠিক করুন / Edit Warehouse Stock</h3>
             <form onSubmit={handleEdit} className="space-y-3">
               <div><label className="block text-xs font-medium mb-1">New Stock</label><input required type="number" min="0" step="any" className="w-full border p-2 rounded-lg font-bold" value={editData.newStock} onChange={(e) => setEditData({ ...editData, newStock: Number(e.target.value) })} /></div>
               <div><label className="block text-xs font-medium mb-1">Cost Price (Tk)</label><input required type="number" min="0" step="any" className="w-full border p-2 rounded-lg font-bold" value={editData.newPrice} onChange={(e) => setEditData({ ...editData, newPrice: Number(e.target.value) })} /></div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowEditModal(false)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">Save</button>
+                <button type="button" onClick={() => setShowEditModal(false)} className="px-4 py-2 border rounded-lg text-sm">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">সেভ করুন / Save</button>
               </div>
             </form>
           </div>
@@ -778,7 +778,7 @@ export default function WarehousePage() {
       {showLogEditModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl shadow-2xl w-full max-w-sm">
-            <h3 className="text-lg font-bold text-brand-navy mb-2">Edit History</h3>
+            <h3 className="text-lg font-bold text-brand-navy mb-2">ঠিক করুন / Edit History</h3>
             <p className="text-xs text-gray-500 mb-4">{editLogData.productName} ({editLogData.size}/{editLogData.color}) - {editLogData.shop}</p>
 
             <form onSubmit={handleLogEdit} className="space-y-3">
@@ -812,8 +812,8 @@ export default function WarehousePage() {
                   Delete
                 </button>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setShowLogEditModal(false)} className="px-3 py-2 border rounded-lg text-sm">Cancel</button>
-                  <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">Save</button>
+                  <button type="button" onClick={() => setShowLogEditModal(false)} className="px-3 py-2 border rounded-lg text-sm">বাতিল / Cancel</button>
+                  <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">সেভ করুন / Save</button>
                 </div>
               </div>
             </form>

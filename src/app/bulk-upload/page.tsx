@@ -162,7 +162,7 @@ export default function BulkUploadPage() {
       <div className="bg-white p-4 rounded-xl shadow-md border-t-4 border-brand-navy mb-4">
         
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Select Shop</label>
+          <label className="block text-sm font-medium mb-1">দোকান বেছে নিন / Select Shop</label>
           <select 
             className="w-full border p-2 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-brand-navy"
             value={selectedShop}

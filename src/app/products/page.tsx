@@ -246,7 +246,7 @@ export default function ProductsPage() {
                   <thead className="text-xs text-gray-500 uppercase bg-gray-50 rounded-lg">
                     <tr>
                       <th className="px-2 py-2 rounded-l-lg">Size/Color</th>
-                      <th className="px-2 py-2 text-right">Stock</th>
+                      <th className="px-2 py-2 text-right">স্টক / Stock</th>
                       <th className="px-2 py-2 text-right rounded-r-lg">Cost Price</th>
                     </tr>
                   </thead>
@@ -279,7 +279,7 @@ export default function ProductsPage() {
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Product Name</label>
+                  <label className="block text-xs font-medium mb-1">প্রোডাক্টের নাম / Product Name</label>
                   <input required className="w-full border p-2 rounded-lg text-sm bg-gray-50 focus:bg-white" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
                 </div>
                 <div>
@@ -314,7 +314,7 @@ export default function ProductsPage() {
               </div>
 
               <div className="flex justify-end gap-2 pt-4 border-t mt-4">
-                <button type="button" onClick={() => setShowModal(false)} className="px-5 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50">Cancel</button>
+                <button type="button" onClick={() => setShowModal(false)} className="px-5 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50">বাতিল / Cancel</button>
                 <button type="submit" className="px-5 py-2 bg-brand-navy text-white rounded-lg text-sm font-medium hover:bg-brand-navy/90 shadow-sm transition">{isEdit ? "Save Changes" : "Add Product"}</button>
               </div>
             </form>

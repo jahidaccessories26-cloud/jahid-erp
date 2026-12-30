@@ -75,8 +75,8 @@ export default function ShopsPage() {
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>
-              <th className="px-4 py-3 font-semibold text-gray-600">Shop Name</th>
-              <th className="px-4 py-3 font-semibold text-gray-600 text-right">Action</th>
+              <th className="px-4 py-3 font-semibold text-gray-600">দোকানের নাম / Shop Name</th>
+              <th className="px-4 py-3 font-semibold text-gray-600 text-right">কাজ / Action</th>
             </tr>
           </thead>
           <tbody>
@@ -98,14 +98,14 @@ export default function ShopsPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl w-full max-w-sm">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-brand-navy">Edit Shop</h3>
+              <h3 className="font-bold text-brand-navy">ঠিক করুন / Edit Shop</h3>
               <button onClick={() => setEditingShop(null)}><X size={20} className="text-gray-400 hover:text-red-500"/></button>
             </div>
             <form onSubmit={handleUpdateShop}>
               <input required className="w-full border p-2 rounded-lg text-sm mb-4" value={editName} onChange={(e) => setEditName(e.target.value)} />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setEditingShop(null)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">Update</button>
+                <button type="button" onClick={() => setEditingShop(null)} className="px-4 py-2 border rounded-lg text-sm">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">আপডেট / Update</button>
               </div>
             </form>
           </div>

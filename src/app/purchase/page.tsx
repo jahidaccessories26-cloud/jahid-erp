@@ -372,7 +372,7 @@ export default function PurchasePage() {
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.push("/")} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Purchase</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">মাল কেনা / Purchase</h2>
           <p className="text-xs text-gray-500">Purchased goods will go to warehouse, then send to shop</p>
         </div>
       </div>
@@ -411,7 +411,7 @@ export default function PurchasePage() {
               </div>
               <div className="grid grid-cols-2 gap-2 p-3 pt-1">
                 <button onClick={() => openReceive(po)} className="bg-green-600 text-white py-2.5 rounded-lg font-bold text-sm">Goods Received</button>
-                <button onClick={() => toggleClose(po)} className="border py-2.5 rounded-lg text-sm text-gray-600">Close (remaining goods will not come)</button>
+                <button onClick={() => toggleClose(po)} className="border py-2.5 rounded-lg text-sm text-gray-600">বন্ধ করুন / Close (remaining goods will not come)</button>
               </div>
             </div>
           );
@@ -440,9 +440,9 @@ export default function PurchasePage() {
               ))}
             </div>
             <div className="grid grid-cols-3 gap-2 mt-2 text-center">
-              <div className="bg-gray-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">Total Bill</p><p className="font-bold text-sm">{money(r.total)}</p></div>
+              <div className="bg-gray-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">মোট বিল / Total Bill</p><p className="font-bold text-sm">{money(r.total)}</p></div>
               <div className="bg-green-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">Paid</p><p className="font-bold text-sm text-green-700">{money(r.paid)}</p></div>
-              <div className="bg-red-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">Due</p><p className="font-bold text-sm text-red-600">{money(Number(r.total || 0) - Number(r.paid || 0))}</p></div>
+              <div className="bg-red-50 rounded-lg py-1.5"><p className="text-[10px] text-gray-500">বাকি / Due</p><p className="font-bold text-sm text-red-600">{money(Number(r.total || 0) - Number(r.paid || 0))}</p></div>
             </div>
           </div>
         ))}
@@ -522,7 +522,7 @@ export default function PurchasePage() {
               <button type="button" onClick={() => setForm({ ...form, items: [...form.items, emptyItem()] })} className="w-full border border-dashed py-2 rounded-lg text-sm text-brand-navy flex items-center justify-center gap-1"><PlusCircle size={16} /> Add another item</button>
 
               <div className="bg-blue-50 rounded-lg p-3 flex justify-between items-center">
-                <span className="font-bold text-brand-navy text-sm">Total Bill</span>
+                <span className="font-bold text-brand-navy text-sm">মোট বিল / Total Bill</span>
                 <span className="text-xl font-bold text-brand-navy">{money(formTotal)}</span>
               </div>
 
@@ -540,10 +540,10 @@ export default function PurchasePage() {
               </div>
               {!isOrderForm && <p className="text-xs text-red-600">Due will remain (supplier payable): {money(formTotal - Number(form.paid || 0))}</p>}
 
-              <div><label className="text-xs font-medium">Note (optional)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
+              <div><label className="text-xs font-medium">নোট (ইচ্ছা হলে) / Note</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setModal("")} className="px-4 py-2 border rounded">Cancel</button>
+                <button type="button" onClick={() => setModal("")} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
                 <button type="submit" disabled={busy} className="px-4 py-2 bg-brand-navy text-white rounded disabled:opacity-50">{busy ? "Saving..." : isOrderForm ? "Save Order" : "Add Goods to Stock"}</button>
               </div>
             </form>

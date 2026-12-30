@@ -93,22 +93,22 @@ function ShopDashboardContent() {
 
       <div className="grid grid-cols-2 gap-3 mb-4">
         <button onClick={() => router.push(`/sales?shop=${shopName}`)} className="big-btn bg-brand-navy">
-          <PlusCircle size={26} /> Add Local Sale
+          <PlusCircle size={26} /> লোকাল বিক্রি যোগ করুন / Add Local Sale
         </button>
         <button onClick={() => router.push(`/buyer-statement?shop=${shopName}`)} className="big-btn" style={{ background: "#C9A227", color: "#16224A" }}>
-          <PlusCircle size={26} /> Add Party Sale
+          <PlusCircle size={26} /> পার্টি বিক্রি যোগ করুন / Add Party Sale
         </button>
       </div>
 
       <div className="ledger mb-3">
         <div className="ledger-head"><span>Today&apos;s Account</span><span className="text-sm font-semibold text-white/70">{todayLabel}</span></div>
-        <div className="ledger-row"><span>Local Sale</span><span className="amt plus">+ {money(todaySales)}</span></div>
-        <div className="ledger-row"><span>Received from Party</span><span className="amt plus">+ {money(partyReceived)}</span></div>
-        <div className="ledger-row"><span>Expense</span><span className="amt minus">− {money(todayExpense)}</span></div>
-        <div className="ledger-row"><span>Payment &amp; Transfer</span><span className="amt minus">− {money(todayPaidOut)}</span></div>
-        <div className="ledger-row ledger-total"><span className="font-extrabold">Net Cash Today</span><span className="amt" style={netCash < 0 ? { color: "#dc2626" } : undefined}>{netCash < 0 ? "− " : ""}{money(Math.abs(netCash))}</span></div>
-        <div className="ledger-row"><span>Profit/Loss Today</span><span className={`amt ${todayProfit >= 0 ? "plus" : "minus"}`}>{todayProfit < 0 ? "− " : ""}{money(Math.abs(todayProfit))}</span></div>
-        <div className="ledger-row"><span>Stock Value</span><span className="amt">{money(totalStockValue)}</span></div>
+        <div className="ledger-row"><span>লোকাল বিক্রি / Local Sale</span><span className="amt plus">+ {money(todaySales)}</span></div>
+        <div className="ledger-row"><span>পার্টির কাছ থেকে পাওয়া / Received</span><span className="amt plus">+ {money(partyReceived)}</span></div>
+        <div className="ledger-row"><span>খরচ / Expense</span><span className="amt minus">− {money(todayExpense)}</span></div>
+        <div className="ledger-row"><span>পেমেন্ট / Payment &amp; Transfer</span><span className="amt minus">− {money(todayPaidOut)}</span></div>
+        <div className="ledger-row ledger-total"><span className="font-extrabold">আজকের নিট নগদ / Net Cash Today</span><span className="amt" style={netCash < 0 ? { color: "#dc2626" } : undefined}>{netCash < 0 ? "− " : ""}{money(Math.abs(netCash))}</span></div>
+        <div className="ledger-row"><span>আজকের লাভ-লস / Profit/Loss Today</span><span className={`amt ${todayProfit >= 0 ? "plus" : "minus"}`}>{todayProfit < 0 ? "− " : ""}{money(Math.abs(todayProfit))}</span></div>
+        <div className="ledger-row"><span>স্টকের দাম / Stock Value</span><span className="amt">{money(totalStockValue)}</span></div>
       </div>
       <p className="text-xs text-gray-500 mb-6 px-1">
         Profit/Loss: Sale {money(todaySales + todayPartyBill)} (Local {money(todaySales)} + Party Bill {money(todayPartyBill)}) − Cost {money(todayCogs)} − Expense {money(todayExpense)}
@@ -116,10 +116,10 @@ function ShopDashboardContent() {
       </p>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div onClick={() => router.push(`/sales?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><ShoppingCart size={24} className="text-green-600"/> <span className="text-sm font-bold">Sales</span></div>
-        <div onClick={() => router.push(`/buyer-statement?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><Users size={24} className="text-purple-600"/> <span className="text-sm font-bold">Party</span></div>
-        <div onClick={() => router.push(`/shop-inventory?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><Package size={24} className="text-blue-600"/> <span className="text-sm font-bold">Stock</span></div>
-        <div onClick={() => router.push(`/shop-statement?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><Wallet size={24} className="text-orange-600"/> <span className="text-sm font-bold">Daily Account</span></div>
+        <div onClick={() => router.push(`/sales?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><ShoppingCart size={24} className="text-green-600"/> <span className="text-sm font-bold">বিক্রি / Sales</span></div>
+        <div onClick={() => router.push(`/buyer-statement?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><Users size={24} className="text-purple-600"/> <span className="text-sm font-bold">পার্টি / Party</span></div>
+        <div onClick={() => router.push(`/shop-inventory?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><Package size={24} className="text-blue-600"/> <span className="text-sm font-bold">স্টক / Stock</span></div>
+        <div onClick={() => router.push(`/shop-statement?shop=${shopName}`)} className="bg-white p-4 rounded-xl border cursor-pointer flex flex-col items-center gap-2 hover:shadow-md"><Wallet size={24} className="text-orange-600"/> <span className="text-sm font-bold">দৈনিক হিসাব / Daily Account</span></div>
       </div>
     </div>
   );

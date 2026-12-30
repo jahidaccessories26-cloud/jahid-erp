@@ -419,15 +419,15 @@ function BuyerStatementContent() {
 
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="bg-white p-3 rounded-xl border-t-4 border-blue-500 text-center">
-            <p className="text-xs text-gray-500">Total Bill</p>
+            <p className="text-xs text-gray-500">মোট বিল / Total Bill</p>
             <p className="font-bold text-blue-600 text-lg">৳{totalBill}</p>
           </div>
           <div className="bg-white p-3 rounded-xl border-t-4 border-green-500 text-center">
-            <p className="text-xs text-gray-500">Total Received</p>
+            <p className="text-xs text-gray-500">মোট পাওয়া / Total Received</p>
             <p className="font-bold text-green-600 text-lg">৳{totalPaid}</p>
           </div>
           <div className="bg-white p-3 rounded-xl border-t-4 border-red-500 text-center">
-            <p className="text-xs text-gray-500">Total Due</p>
+            <p className="text-xs text-gray-500">মোট বাকি / Total Due</p>
             <p className="font-bold text-red-600 text-lg">৳{due}</p>
           </div>
         </div>
@@ -457,7 +457,7 @@ function BuyerStatementContent() {
               <div className="grid grid-cols-3 gap-2 px-3 pb-3 text-center">
                 <div className="bg-blue-50 rounded-lg py-2"><p className="text-[11px] text-gray-500">Bill</p><p className="font-bold text-blue-600">৳{b}</p></div>
                 <div className="bg-green-50 rounded-lg py-2"><p className="text-[11px] text-gray-500">Received</p><p className="font-bold text-green-600">৳{p}</p></div>
-                <div className="bg-red-50 rounded-lg py-2"><p className="text-[11px] text-gray-500">Due</p><p className="font-bold text-red-600">৳{b - p}</p></div>
+                <div className="bg-red-50 rounded-lg py-2"><p className="text-[11px] text-gray-500">বাকি / Due</p><p className="font-bold text-red-600">৳{b - p}</p></div>
               </div>
 
               <div className="grid grid-cols-2 gap-2 px-3 pb-3">
@@ -499,8 +499,8 @@ function BuyerStatementContent() {
                 <div><label className="text-xs">Order Number</label><input required className="w-full border p-2 rounded" value={orderForm.orderNo} onChange={e => setOrderForm({ ...orderForm, orderNo: e.target.value })} placeholder="e.g. 4554" /></div>
                 <div><label className="text-xs">Style Number</label><input required className="w-full border p-2 rounded" value={orderForm.styleNo} onChange={e => setOrderForm({ ...orderForm, styleNo: e.target.value })} /></div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setShowOrderModal(false)} className="px-4 py-2 border rounded">Cancel</button>
-                  <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded">Save</button>
+                  <button type="button" onClick={() => setShowOrderModal(false)} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
+                  <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded">সেভ করুন / Save</button>
                 </div>
               </form>
             </div>
@@ -517,13 +517,13 @@ function BuyerStatementContent() {
               </div>
               <form onSubmit={handleSaleSave} className="space-y-3">
                 <div>
-                  <label className="text-xs font-medium">Date</label>
+                  <label className="text-xs font-medium">তারিখ / Date</label>
                   <input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={saleData.date} onChange={e => setSaleData({ ...saleData, date: e.target.value })} />
                   {!isEditDelivery && isOldDate(saleData.date) && <p className="text-xs bg-yellow-100 text-yellow-800 p-2 rounded mt-1">This is an old date, so stock will not be reduced.</p>}
                   {isEditDelivery && saleData.noStock && <p className="text-xs bg-yellow-100 text-yellow-800 p-2 rounded mt-1">This is an old entry, so stock will not change.</p>}
                 </div>
                 <div>
-                  <label className="text-xs font-medium">Search Product</label>
+                  <label className="text-xs font-medium">প্রোডাক্ট খুঁজুন / Search Product</label>
                   {isEditDelivery ? (
                     <input readOnly className="w-full border p-2 rounded bg-gray-100 text-gray-600" value={saleData.productName} />
                   ) : (
@@ -549,7 +549,7 @@ function BuyerStatementContent() {
                 <div className="grid grid-cols-2 gap-2">
                   <div><label className="text-xs">Quantity (Qty)</label><input required type="number" step="any" className="w-full border p-2 rounded" value={saleData.qty} onChange={e => setSaleData({ ...saleData, qty: e.target.value, amount: String(Number(e.target.value || 0) * Number(saleData.salePrice || 0)) })} /></div>
                   <div>
-                    <label className="text-xs">Sale Price (৳)</label>
+                    <label className="text-xs">বিক্রির দাম / Sale Price (৳)</label>
                     <input required type="number" step="any" placeholder="Sale price" className="w-full border p-2 rounded" value={saleData.salePrice} onChange={e => setSaleData({ ...saleData, salePrice: e.target.value, amount: String(Number(saleData.qty || 0) * Number(e.target.value || 0)) })} />
                     {!isEditDelivery && saleData.productId && (
                       <p className={`text-[11px] mt-1 ${Number(saleData.salePrice) > 0 && Number(saleData.salePrice) < Number(saleData.costPrice) ? "text-red-600 font-bold" : "text-gray-500"}`}>
@@ -560,8 +560,8 @@ function BuyerStatementContent() {
                 </div>
                 <div><label className="text-xs">Total Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded font-bold text-blue-600 text-lg" value={saleData.amount} onChange={e => setSaleData({ ...saleData, amount: e.target.value })} /></div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => { setShowSaleModal(false); setShowList(false); }} className="px-4 py-2 border rounded">Cancel</button>
-                  <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">Save</button>
+                  <button type="button" onClick={() => { setShowSaleModal(false); setShowList(false); }} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
+                  <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">সেভ করুন / Save</button>
                 </div>
               </form>
             </div>
@@ -578,12 +578,12 @@ function BuyerStatementContent() {
                 {payDue !== null && <p className="text-red-600 mt-1">Due for this order: ৳{payDue}</p>}
               </div>
               <form onSubmit={handlePaymentSave} className="space-y-3">
-                <div><label className="text-xs font-medium">Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={paymentData.date} onChange={e => setPaymentData({ ...paymentData, date: e.target.value })} /></div>
-                <div><label className="text-xs">Amount Received (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold text-green-600" value={paymentData.amount} onChange={e => setPaymentData({ ...paymentData, amount: e.target.value })} /></div>
+                <div><label className="text-xs font-medium">তারিখ / Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={paymentData.date} onChange={e => setPaymentData({ ...paymentData, date: e.target.value })} /></div>
+                <div><label className="text-xs">টাকা / Amount Received (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold text-green-600" value={paymentData.amount} onChange={e => setPaymentData({ ...paymentData, amount: e.target.value })} /></div>
                 <div><label className="text-xs">Note (e.g. Cash, bKash, Cheque) - optional</label><input className="w-full border p-2 rounded" value={paymentData.note} onChange={e => setPaymentData({ ...paymentData, note: e.target.value })} /></div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setShowPaymentModal(false)} className="px-4 py-2 border rounded">Cancel</button>
-                  <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded">Save</button>
+                  <button type="button" onClick={() => setShowPaymentModal(false)} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
+                  <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded">সেভ করুন / Save</button>
                 </div>
               </form>
             </div>
@@ -632,10 +632,10 @@ function BuyerStatementContent() {
             <h3 className="text-lg font-bold mb-4">{buyerFormData.id ? "Edit Buyer" : "Add Buyer"}</h3>
             <form onSubmit={handleBuyerSave} className="space-y-3">
               <div><label className="text-xs">Company Name</label><input required className="w-full border p-2 rounded" value={buyerFormData.companyName} onChange={e => setBuyerFormData({ ...buyerFormData, companyName: e.target.value })} /></div>
-              <div><label className="text-xs">Buyer Name</label><input required className="w-full border p-2 rounded" value={buyerFormData.name} onChange={e => setBuyerFormData({ ...buyerFormData, name: e.target.value })} /></div>
+              <div><label className="text-xs">পার্টির নাম / Buyer Name</label><input required className="w-full border p-2 rounded" value={buyerFormData.name} onChange={e => setBuyerFormData({ ...buyerFormData, name: e.target.value })} /></div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowBuyerModal(false)} className="px-4 py-2 border rounded">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">Save</button>
+                <button type="button" onClick={() => setShowBuyerModal(false)} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">সেভ করুন / Save</button>
               </div>
             </form>
           </div>

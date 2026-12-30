@@ -220,7 +220,7 @@ function ShopStatementContent() {
     addPdfFooter(pdf);
     const file = new File([pdf.output("blob")], fileName, { type: "application/pdf" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "Shop Accounts" }); } catch (e) {}
+      try { await navigator.share({ files: [file], title: "দোকানের হিসাব / Shop Accounts" }); } catch (e) {}
     addPdfFooter(pdf);
     } else { pdf.save(fileName); }
   };
@@ -232,7 +232,7 @@ function ShopStatementContent() {
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.back()} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Shop Accounts</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">দোকানের হিসাব / Shop Accounts</h2>
           <p className="text-xs text-gray-500">{shop || "No shop selected"}</p>
         </div>
       </div>
@@ -249,7 +249,7 @@ function ShopStatementContent() {
           {mode === "day"
             ? <input type="date" max={todayStr()} className="flex-1 border p-2 rounded" value={dayVal} onChange={e => e.target.value && setDayVal(e.target.value)} />
             : <input type="month" max={todayStr().slice(0, 7)} className="flex-1 border p-2 rounded" value={monthVal} onChange={e => e.target.value && setMonthVal(e.target.value)} />}
-          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">Today</button>
+          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">আজ / Today</button>
         </div>
       </div>
 
@@ -257,11 +257,11 @@ function ShopStatementContent() {
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
         <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">{mode === "day" ? "Daily" : "Monthly"} Profit / Loss: {periodLabel}</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">৳{r2(sum(sales))}</b></div>
-          <div className="flex justify-between"><span>Party Bill</span><b className="text-green-600">৳{r2(sum(partyBill))}</b></div>
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Sales</span><b>৳{r2(revenue)}</b></div>
+          <div className="flex justify-between"><span>লোকাল বিক্রি / Local Sales</span><b className="text-green-600">৳{r2(sum(sales))}</b></div>
+          <div className="flex justify-between"><span>পার্টি বিল / Party Bill</span><b className="text-green-600">৳{r2(sum(partyBill))}</b></div>
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট বিক্রি / Total Sales</span><b>৳{r2(revenue)}</b></div>
           <div className="flex justify-between pt-1"><span>Cost of Goods Sold</span><b className="text-orange-600">− ৳{r2(cogs)}</b></div>
-          <div className="flex justify-between"><span>Expense</span><b className="text-red-600">− ৳{r2(sum(expenses))}</b></div>
+          <div className="flex justify-between"><span>খরচ / Expense</span><b className="text-red-600">− ৳{r2(sum(expenses))}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${profit >= 0 ? "bg-green-50" : "bg-red-50"}`}>
           <span className="font-bold text-brand-navy">{profit >= 0 ? "Profit" : "Loss"}</span>
@@ -275,17 +275,17 @@ function ShopStatementContent() {
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
         <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">{mode === "day" ? "Daily" : "Monthly"} Cash Accounts: {periodLabel}</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">৳{sum(sales)}</b></div>
-          <div className="flex justify-between"><span>Received from Party</span><b className="text-green-600">৳{sum(partyPay)}</b></div>
+          <div className="flex justify-between"><span>লোকাল বিক্রি / Local Sales</span><b className="text-green-600">৳{sum(sales)}</b></div>
+          <div className="flex justify-between"><span>পার্টির কাছ থেকে পাওয়া / Received</span><b className="text-green-600">৳{sum(partyPay)}</b></div>
           <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash In</span><b className="text-green-700">৳{cashIn}</b></div>
-          <div className="flex justify-between pt-2"><span>Expense</span><b className="text-red-600">৳{sum(expenses)}</b></div>
-          <div className="flex justify-between"><span>Payment (to others)</span><b className="text-orange-600">৳{sum(paidOuts)}</b></div>
-          <div className="flex justify-between"><span>Transfer to Own Account</span><b className="text-purple-600">৳{sum(transfers)}</b></div>
-          {sum(purchases) > 0 && <div className="flex justify-between"><span>Purchase</span><b className="text-blue-600">৳{sum(purchases)}</b></div>}
+          <div className="flex justify-between pt-2"><span>খরচ / Expense</span><b className="text-red-600">৳{sum(expenses)}</b></div>
+          <div className="flex justify-between"><span>পেমেন্ট / Payment (to others)</span><b className="text-orange-600">৳{sum(paidOuts)}</b></div>
+          <div className="flex justify-between"><span>ট্রান্সফার / Transfer to Own Account</span><b className="text-purple-600">৳{sum(transfers)}</b></div>
+          {sum(purchases) > 0 && <div className="flex justify-between"><span>মাল কেনা / Purchase</span><b className="text-blue-600">৳{sum(purchases)}</b></div>}
           <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash Out</span><b className="text-red-700">৳{cashOut}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${net >= 0 ? "bg-green-50" : "bg-red-50"}`}>
-          <span className="font-bold text-brand-navy">Net Cash</span>
+          <span className="font-bold text-brand-navy">নিট নগদ / Net Cash</span>
           <span className={`text-xl font-bold ${net >= 0 ? "text-green-700" : "text-red-700"}`}>৳{net}</span>
         </div>
         <p className="px-3 py-2 text-xs text-gray-500 border-t">Party Bill on Due: ৳{sum(partyBill)} (not counted in cash)</p>
@@ -329,7 +329,7 @@ function ShopStatementContent() {
           <p className="text-sm font-bold text-green-700">Local Sales ({sales.length})</p>
           <p className="text-xs text-gray-500">Total ৳{sum(sales)}. Go to Sales History to edit or delete.</p>
         </div>
-        <button onClick={() => router.push(`/sales?shop=${shop}`)} className="px-3 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-bold">View</button>
+        <button onClick={() => router.push(`/sales?shop=${shop}`)} className="px-3 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-bold">দেখুন / View</button>
       </div>
 
       {/* Received from Party ( ) */}
@@ -351,7 +351,7 @@ function ShopStatementContent() {
           <div className="bg-white p-5 rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold mb-4">{isEdit ? `Edit ${typeLabel}` : `New ${typeLabel}`}</h3>
             <form onSubmit={handleSave} className="space-y-3">
-              <div><label className="text-xs font-medium">Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+              <div><label className="text-xs font-medium">তারিখ / Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
 
               {form.type === "Expense" && (
                 <>
@@ -385,7 +385,7 @@ function ShopStatementContent() {
               {form.type === "Transfer" && (
                 <>
                   <div><label className="text-xs font-medium">Which Account (e.g. bKash, Bank, Owner Name)</label><input required className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
-                  <div><label className="text-xs font-medium">Note (optional)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">নোট (ইচ্ছা হলে) / Note</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
                 </>
               )}
 
@@ -393,10 +393,10 @@ function ShopStatementContent() {
                 <div><label className="text-xs font-medium">Details</label><input className="w-full border p-2 rounded" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></div>
               )}
 
-              <div><label className="text-xs font-medium">Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
+              <div><label className="text-xs font-medium">টাকা / Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border rounded">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">Save</button>
+                <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">সেভ করুন / Save</button>
               </div>
             </form>
           </div>

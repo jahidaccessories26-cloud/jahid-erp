@@ -131,10 +131,10 @@ export default function HomePage() {
     <div className="max-w-5xl mx-auto p-4 pb-10">
       <div className="mb-5">
         <p className="text-sm text-gray-500">{dateLabel}</p>
-        <h1 className="text-2xl font-bold text-brand-navy">Welcome, Jahid</h1>
+        <h1 className="text-2xl font-bold text-brand-navy">স্বাগতম, Jahid / Welcome</h1>
         {!fresh && (
           <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-            <span className="inline-block w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span> Updating...
+            <span className="inline-block w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span> আপডেট হচ্ছে… / Updating...
           </p>
         )}
       </div>
@@ -144,16 +144,16 @@ export default function HomePage() {
         <div onClick={() => router.push("/daily-report")} className="bg-brand-navy text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
           <div className="bg-white/15 p-3 rounded-xl"><Wallet size={24} /></div>
           <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">Daily Report</h2>
-            <p className="text-xs text-white/70">Profit/Loss, stock value, party due, my payable</p>
+            <h2 className="font-bold text-lg leading-tight">দৈনিক হিসাব / Daily Report</h2>
+            <p className="text-xs text-white/70">লাভ-লস, স্টকের দাম, পার্টি বাকি, আমার দেনা</p>
           </div>
           <ArrowRight size={20} className="text-white/70" />
         </div>
         <div onClick={() => router.push("/purchase")} className="bg-emerald-700 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:opacity-90 transition flex items-center gap-3">
           <div className="bg-white/15 p-3 rounded-xl"><Factory size={24} /></div>
           <div className="flex-1">
-            <h2 className="font-bold text-lg leading-tight">Purchase</h2>
-            <p className="text-xs text-white/70">Local purchase, factory order, goods received</p>
+            <h2 className="font-bold text-lg leading-tight">মাল কেনা / Purchase</h2>
+            <p className="text-xs text-white/70">লোকাল কেনা, factory অর্ডার, মাল পাওয়া</p>
           </div>
           <ArrowRight size={20} className="text-white/70" />
         </div>
@@ -162,27 +162,27 @@ export default function HomePage() {
       {/* Big easy buttons: tap and work */}
       <div className="grid grid-cols-2 gap-3 mb-5">
         <button onClick={() => router.push("/sales")} className="bg-green-600 text-white rounded-2xl py-5 text-xl font-bold flex flex-col items-center gap-1 shadow-sm">
-          <ShoppingCart size={30} /> Sell Product
+          <ShoppingCart size={30} /> প্রোডাক্ট বিক্রি / Sell
         </button>
         <button onClick={() => router.push("/buyer-statement")} className="bg-blue-700 text-white rounded-2xl py-5 text-xl font-bold flex flex-col items-center gap-1 shadow-sm">
-          <Users size={30} /> Party / Buyer
+          <Users size={30} /> পার্টি / Party
         </button>
         <button onClick={() => router.push("/samples")} className="bg-white border-2 border-brand-navy text-brand-navy rounded-2xl py-4 text-lg font-bold flex flex-col items-center gap-1">
-          <Box size={26} /> Samples ({sampleRunning} running)
+          <Box size={26} /> স্যাম্পল / Samples ({sampleRunning} চলমান)
         </button>
         <button onClick={() => router.push("/warehouse")} className="bg-white border-2 border-[#C9A227] text-brand-navy rounded-2xl py-4 text-lg font-bold flex flex-col items-center gap-1">
-          <Package size={26} /> Warehouse Stock
+          <Package size={26} /> ওয়্যারহাউস স্টক / Warehouse
           <span className="text-base"><Num value={wh?.value} /></span>
         </button>
       </div>
 
-      <h2 className="text-xl font-bold text-brand-navy mb-1">Shop Accounts — Separate</h2>
-      <p className="text-base text-gray-500 mb-3">Mirpur and Sadarghat money is never mixed. Tap a shop to open it.</p>
+      <h2 className="text-xl font-bold text-brand-navy mb-1">দোকানের হিসাব — আলাদা / Shop Accounts</h2>
+      <p className="text-base text-gray-500 mb-3">মিরপুর ও সদরঘাটের টাকা কখনো মেশে না। দোকানে চাপ দিলে খুলবে।</p>
       {(partyDueNoShop !== 0 || loanNoShop !== 0) && (
         <div className="bg-yellow-50 border border-yellow-300 rounded-2xl p-4 mb-4 text-base">
-          <p className="font-bold text-yellow-800">Old entries — shop not set yet</p>
-          {partyDueNoShop !== 0 && <p>Party due (shop not set): <b>{money(partyDueNoShop)}</b></p>}
-          {loanNoShop !== 0 && <p>Loan / payable (shop not set): <b>{money(loanNoShop)}</b> — open Daily Report and edit the name to set the shop.</p>}
+          <p className="font-bold text-yellow-800">পুরনো হিসাব — দোকান বসানো হয়নি</p>
+          {partyDueNoShop !== 0 && <p>পার্টি বাকি (দোকান বসানো নেই): <b>{money(partyDueNoShop)}</b></p>}
+          {loanNoShop !== 0 && <p>লোন / দেনা (দোকান বসানো নেই): <b>{money(loanNoShop)}</b> — open Daily Report and edit the name to set the shop.</p>}
         </div>
       )}
 
@@ -192,13 +192,13 @@ export default function HomePage() {
           <div className="bg-brand-navy text-white p-4 flex items-center gap-3">
             <div className="bg-white/15 p-3 rounded-xl"><Package size={24} /></div>
             <div>
-              <h2 className="font-bold text-lg leading-tight">Warehouse</h2>
-              <p className="text-xs text-white/70">Main Store</p>
+              <h2 className="font-bold text-lg leading-tight">ওয়্যারহাউস / Warehouse</h2>
+              <p className="text-xs text-white/70">প্রধান দোকান / Main Store</p>
             </div>
           </div>
           <div className="p-4 space-y-3">
             <div className="bg-gray-50 rounded-xl p-3">
-              <p className="text-xs text-gray-500">Total Stock Value</p>
+              <p className="text-xs text-gray-500">মোট স্টকের দাম / Total Stock Value</p>
               <p className="text-xl font-bold text-brand-navy"><Num value={wh?.value} /></p>
             </div>
             <div className="flex justify-between items-center text-sm px-1">
@@ -206,7 +206,7 @@ export default function HomePage() {
               <b className="text-brand-navy">{wh ? wh.count : "…"}</b>
             </div>
           </div>
-          <div className="border-t px-4 py-2 text-sm font-bold text-brand-navy flex justify-between items-center">Open <ArrowRight size={16} /></div>
+          <div className="border-t px-4 py-2 text-sm font-bold text-brand-navy flex justify-between items-center">খুলুন / Open <ArrowRight size={16} /></div>
         </div>
 
         {/* Skeleton cards while loading */}
@@ -221,7 +221,7 @@ export default function HomePage() {
                 <div className="bg-white/20 p-3 rounded-xl"><Store size={24} /></div>
                 <div>
                   <h2 className="font-bold text-lg leading-tight">{shop.name}</h2>
-                  <p className="text-xs text-white/80">Shop</p>
+                  <p className="text-xs text-white/80">দোকান / Shop</p>
                 </div>
               </div>
               <div className="p-4 space-y-3">
@@ -236,15 +236,15 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Stock Value</span>
+                  <span className="text-sm text-gray-600">স্টকের দাম / Stock Value</span>
                   <b className="text-brand-navy text-lg"><Num value={st.stock} /></b>
                 </div>
                 <div className="bg-red-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Party Due (this shop)</span>
+                  <span className="text-sm text-gray-600">পার্টি বাকি (এই দোকান) / Party Due</span>
                   <b className="text-red-600 text-lg">{money(partyDueByShop(shop.name))}</b>
                 </div>
                 <div className="bg-orange-50 rounded-xl p-3 flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Loan / Payable (this shop)</span>
+                  <span className="text-sm text-gray-600">লোন / দেনা (এই দোকান) / Loan</span>
                   <b className="text-orange-700 text-lg">{money(loanByShop(shop.name))}</b>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3 flex justify-between items-center">
@@ -256,7 +256,7 @@ export default function HomePage() {
                   <b className="text-brand-navy">{sampleByShop(shop.name)}</b>
                 </div>
               </div>
-              <div className="border-t px-4 py-2 text-sm font-bold text-green-700 flex justify-between items-center">Open <ArrowRight size={16} /></div>
+              <div className="border-t px-4 py-2 text-sm font-bold text-green-700 flex justify-between items-center">খুলুন / Open <ArrowRight size={16} /></div>
             </div>
           );
         })}

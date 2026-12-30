@@ -206,7 +206,7 @@ export default function CorporateOrdersPage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-            <button onClick={() => { setViewMode("garments"); setMessage(""); }} className="hover:text-brand-navy">All Garments</button>
+            <button onClick={() => { setViewMode("garments"); setMessage(""); }} className="hover:text-brand-navy">সব / All Garments</button>
             {viewMode !== "garments" && <><span>/</span><button onClick={() => { setViewMode("buyers"); setMessage(""); }} className="hover:text-brand-navy">{selectedGarment}</button></>}
             {viewMode === "orders" && <><span>/</span><span className="text-brand-navy font-semibold">{selectedBuyer}</span></>}
           </div>
@@ -236,7 +236,7 @@ export default function CorporateOrdersPage() {
       {showGarmentForm && viewMode === "garments" && (
         <form onSubmit={handleCreateGarment} className="bg-white p-4 rounded-xl shadow-md border-t-4 border-brand-navy mb-6 flex gap-4">
           <input required placeholder="Enter Garments Name (e.g. Riddisha)" className="flex-1 border p-2 rounded-lg" value={newGarmentName} onChange={(e) => setNewGarmentName(e.target.value)} />
-          <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-green-700">Save</button>
+          <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-green-700">সেভ করুন / Save</button>
         </form>
       )}
 
@@ -246,7 +246,7 @@ export default function CorporateOrdersPage() {
           <h3 className="text-lg font-bold mb-4 text-brand-navy">{editingOrder ? "Edit Order" : "Add New Order"}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Buyer Name</label>
+              <label className="block text-sm font-medium mb-1">পার্টির নাম / Buyer Name</label>
               <input required placeholder="e.g. H&M" className="w-full border p-2 rounded-lg" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} />
             </div>
             <div>
@@ -256,7 +256,7 @@ export default function CorporateOrdersPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Select Product</label>
+              <label className="block text-sm font-medium mb-1">প্রোডাক্ট বেছে নিন / Select Product</label>
               <select required className="w-full border p-2 rounded-lg" onChange={handleProductChange} value={selectedProduct?.id || ""}>
                 <option value="" disabled>-- Select Product --</option>
                 {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.category})</option>)}
@@ -280,7 +280,7 @@ export default function CorporateOrdersPage() {
           </div>
           <div className="flex gap-2">
             <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-green-700">{editingOrder ? "Update Order" : "Save Order"}</button>
-            <button type="button" onClick={() => { setShowOrderForm(false); setEditingOrder(null); }} className="px-6 py-2 border rounded-lg hover:bg-gray-100">Cancel</button>
+            <button type="button" onClick={() => { setShowOrderForm(false); setEditingOrder(null); }} className="px-6 py-2 border rounded-lg hover:bg-gray-100">বাতিল / Cancel</button>
           </div>
         </form>
       )}
@@ -335,12 +335,12 @@ export default function CorporateOrdersPage() {
             <table className="w-full text-left text-sm">
               <thead className="bg-gray-100 text-gray-600">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Date</th>
-                  <th className="px-4 py-3 font-semibold">Product Details</th>
-                  <th className="px-4 py-3 font-semibold text-center">Total</th>
+                  <th className="px-4 py-3 font-semibold">তারিখ / Date</th>
+                  <th className="px-4 py-3 font-semibold">প্রোডাক্টের বিবরণ / Product Details</th>
+                  <th className="px-4 py-3 font-semibold text-center">মোট / Total</th>
                   <th className="px-4 py-3 font-semibold text-center">Delivered</th>
                   <th className="px-4 py-3 font-semibold text-center">Pending</th>
-                  <th className="px-4 py-3 font-semibold text-right">Action</th>
+                  <th className="px-4 py-3 font-semibold text-right">কাজ / Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -398,7 +398,7 @@ export default function CorporateOrdersPage() {
                 <input required type="number" min="1" max={deliveryOrder.pending} className="w-full border p-2 rounded-lg text-lg font-bold" value={deliverQty || ""} onChange={(e) => setDeliverQty(Number(e.target.value))} />
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setDeliveryOrder(null)} className="px-4 py-2 border rounded-lg hover:bg-gray-100">Cancel</button>
+                <button type="button" onClick={() => setDeliveryOrder(null)} className="px-4 py-2 border rounded-lg hover:bg-gray-100">বাতিল / Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">Confirm Delivery</button>
               </div>
             </form>

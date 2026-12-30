@@ -47,28 +47,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }, [pathname]);
 
   const navGroups = [
-    { title: "Main", links: [
-      { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-      { name: "Daily Report", href: "/daily-report", icon: Wallet, adminOnly: true },
-      { name: "Purchase", href: "/purchase", icon: Factory, adminOnly: true },
+    { title: "মূল / Main", links: [
+      { name: "ড্যাশবোর্ড / Dashboard", href: "/admin", icon: LayoutDashboard },
+      { name: "দৈনিক হিসাব / Daily Report", href: "/daily-report", icon: Wallet, adminOnly: true },
+      { name: "মাল কেনা / Purchase", href: "/purchase", icon: Factory, adminOnly: true },
     ]},
-    { title: "Shop", links: [
-      { name: "Sales/POS", href: "/sales", icon: ShoppingCart, needsShop: true },
-      { name: "Shop Stock", href: "/shop-inventory", icon: Package, needsShop: true },
-      { name: "Shop Account", href: "/shop-statement", icon: FileText, needsShop: true },
+    { title: "দোকান / Shop", links: [
+      { name: "বিক্রি / Sales", href: "/sales", icon: ShoppingCart, needsShop: true },
+      { name: "দোকানের স্টক / Shop Stock", href: "/shop-inventory", icon: Package, needsShop: true },
+      { name: "দোকানের হিসাব / Shop Account", href: "/shop-statement", icon: FileText, needsShop: true },
     ]},
-    { title: "Party & Sample", links: [
-      { name: "Party/Buyer", href: "/buyer-statement", icon: Users },
-      { name: "Sample Tracking", href: "/samples", icon: Box },
+    { title: "পার্টি ও স্যাম্পল / Party & Sample", links: [
+      { name: "পার্টি / Party", href: "/buyer-statement", icon: Users },
+      { name: "স্যাম্পল ট্র্যাকিং / Sample Tracking", href: "/samples", icon: Box },
     ]},
-    { title: "Warehouse", links: [
-      { name: "Warehouse", href: "/warehouse", icon: Warehouse },
-      { name: "Products", href: "/products", icon: Database },
-      { name: "Categories", href: "/categories", icon: Tags },
-      { name: "Bulk Upload", href: "/bulk-upload", icon: Upload },
+    { title: "ওয়্যারহাউস / Warehouse", links: [
+      { name: "ওয়্যারহাউস / Warehouse", href: "/warehouse", icon: Warehouse },
+      { name: "প্রোডাক্ট / Products", href: "/products", icon: Database },
+      { name: "ক্যাটাগরি / Categories", href: "/categories", icon: Tags },
+      { name: "একসাথে আপলোড / Bulk Upload", href: "/bulk-upload", icon: Upload },
     ]},
-    { title: "Settings", links: [
-      { name: "Staff", href: "/staff", icon: UserCog },
+    { title: "সেটিংস / Settings", links: [
+      { name: "কর্মী / Staff", href: "/staff", icon: UserCog },
     ]},
   ];
   const navLinks = navGroups.flatMap(g => g.links);
@@ -139,7 +139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <body>
           <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F6F4EF]">
             <img src="/logo.svg" alt="Jahid Accessories" className="h-12 w-auto" />
-            <p className="text-sm text-gray-500">Checking login…</p>
+            <p className="text-sm text-gray-500">লগইন যাচাই হচ্ছে… / Checking login…</p>
           </div>
         </body>
       </html>
@@ -148,10 +148,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   const pageTitle = navLinks.find(l => l.href === pathname)?.name || "Jahid Accessories";
   const bottomNav = [
-    { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-    { name: "Sales", href: "/sales", icon: ShoppingCart, needsShop: true },
-    { name: "Samples", href: "/samples", icon: Box },
-    { name: "Party", href: "/buyer-statement", icon: Users },
+    { name: "ড্যাশবোর্ড / Dashboard", href: "/admin", icon: LayoutDashboard },
+    { name: "বিক্রি / Sales", href: "/sales", icon: ShoppingCart, needsShop: true },
+    { name: "স্যাম্পল / Samples", href: "/samples", icon: Box },
+    { name: "পার্টি / Party", href: "/buyer-statement", icon: Users },
   ];
 
   return (
@@ -199,7 +199,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
 
             <div className="border-t border-white/10 p-3 space-y-1">
-              <Link href="/" className="flex items-center gap-3 px-3 py-2 rounded-xl text-white/70 hover:bg-white/10 text-sm"><Globe size={18} /> View Website</Link>
+              <Link href="/" className="flex items-center gap-3 px-3 py-2 rounded-xl text-white/70 hover:bg-white/10 text-sm"><Globe size={18} /> ওয়েবসাইট দেখুন / View Website</Link>
               <div className="flex items-center gap-3 px-3 py-2">
                 <div className="w-9 h-9 rounded-full bg-[#C9A227] text-brand-navy font-bold flex items-center justify-center">{(userName || "J").slice(0,1)}</div>
                 <div className="flex-1 min-w-0">
@@ -240,7 +240,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 );
               })}
               <button onClick={() => setIsSidebarOpen(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] text-white/75">
-                <Menu size={22} />Menu
+                <Menu size={22} />মেনু
               </button>
             </div>
           </nav>

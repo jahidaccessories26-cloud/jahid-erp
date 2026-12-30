@@ -276,7 +276,7 @@ export default function DailyReportPage() {
     addPdfFooter(pdf);
     const file = new File([pdf.output("blob")], fileName, { type: "application/pdf" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "Daily Report" }); } catch (e) {}
+      try { await navigator.share({ files: [file], title: "দৈনিক হিসাব / Daily Report" }); } catch (e) {}
     addPdfFooter(pdf);
     } else { pdf.save(fileName); }
   };
@@ -287,7 +287,7 @@ export default function DailyReportPage() {
     <div className="max-w-5xl mx-auto pb-10 px-2 md:px-0">
       <div className="flex items-center gap-3 mb-4">
         <button onClick={() => router.push("/admin")} className="bg-gray-100 p-2 rounded-lg"><ArrowLeft size={20} /></button>
-        <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Daily Report</h2>
+        <h2 className="text-xl md:text-2xl font-bold text-brand-navy">দৈনিক হিসাব / Daily Report</h2>
       </div>
 
       {/* / */}
@@ -300,7 +300,7 @@ export default function DailyReportPage() {
           {mode === "day"
             ? <input type="date" max={todayStr()} className="flex-1 border p-2 rounded" value={dayVal} onChange={e => e.target.value && setDayVal(e.target.value)} />
             : <input type="month" max={todayStr().slice(0, 7)} className="flex-1 border p-2 rounded" value={monthVal} onChange={e => e.target.value && setMonthVal(e.target.value)} />}
-          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">Today</button>
+          <button onClick={() => { setDayVal(todayStr()); setMonthVal(todayStr().slice(0, 7)); }} className="px-3 py-2 border rounded text-sm">আজ / Today</button>
         </div>
       </div>
 
@@ -310,11 +310,11 @@ export default function DailyReportPage() {
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
         <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">Profit / Loss: {periodLabel}</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">{money(t("localSales"))}</b></div>
+          <div className="flex justify-between"><span>লোকাল বিক্রি / Local Sales</span><b className="text-green-600">{money(t("localSales"))}</b></div>
           <div className="flex justify-between"><span>Party Sales (Bill)</span><b className="text-green-600">{money(t("partyBill"))}</b></div>
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Sales</span><b>{money(t("revenue"))}</b></div>
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট বিক্রি / Total Sales</span><b>{money(t("revenue"))}</b></div>
           <div className="flex justify-between pt-1"><span>Cost of Goods Sold</span><b className="text-orange-600">− {money(t("cogs"))}</b></div>
-          <div className="flex justify-between"><span>Expense</span><b className="text-red-600">− {money(t("expense"))}</b></div>
+          <div className="flex justify-between"><span>খরচ / Expense</span><b className="text-red-600">− {money(t("expense"))}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${t("profit") >= 0 ? "bg-green-50" : "bg-red-50"}`}>
           <span className="font-bold text-brand-navy">{t("profit") >= 0 ? "Profit" : "Loss"}</span>
@@ -328,17 +328,17 @@ export default function DailyReportPage() {
       <div className="bg-white rounded-xl border mb-4 overflow-hidden">
         <p className="bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">Cash</p>
         <div className="p-3 space-y-1 text-sm">
-          <div className="flex justify-between"><span>Local Sales</span><b className="text-green-600">{money(t("localSales"))}</b></div>
-          <div className="flex justify-between"><span>Received from Party</span><b className="text-green-600">{money(t("partyPaid"))}</b></div>
+          <div className="flex justify-between"><span>লোকাল বিক্রি / Local Sales</span><b className="text-green-600">{money(t("localSales"))}</b></div>
+          <div className="flex justify-between"><span>পার্টির কাছ থেকে পাওয়া / Received</span><b className="text-green-600">{money(t("partyPaid"))}</b></div>
           <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash In</span><b className="text-green-700">{money(t("cashIn"))}</b></div>
-          <div className="flex justify-between pt-1"><span>Expense</span><b className="text-red-600">{money(t("expense"))}</b></div>
+          <div className="flex justify-between pt-1"><span>খরচ / Expense</span><b className="text-red-600">{money(t("expense"))}</b></div>
           <div className="flex justify-between"><span>Paid Out (including due payment)</span><b className="text-orange-600">{money(t("paidOut"))}</b></div>
-          <div className="flex justify-between"><span>Transfer to Own Account</span><b className="text-purple-600">{money(t("transfer"))}</b></div>
-          {t("purchase") > 0 && <div className="flex justify-between"><span>Purchase</span><b className="text-blue-600">{money(t("purchase"))}</b></div>}
+          <div className="flex justify-between"><span>ট্রান্সফার / Transfer to Own Account</span><b className="text-purple-600">{money(t("transfer"))}</b></div>
+          {t("purchase") > 0 && <div className="flex justify-between"><span>মাল কেনা / Purchase</span><b className="text-blue-600">{money(t("purchase"))}</b></div>}
           <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Cash Out</span><b className="text-red-700">{money(t("cashOut"))}</b></div>
         </div>
         <div className={`px-3 py-3 flex justify-between items-center ${t("cashIn") - t("cashOut") >= 0 ? "bg-green-50" : "bg-red-50"}`}>
-          <span className="font-bold text-brand-navy">Net Cash</span>
+          <span className="font-bold text-brand-navy">নিট নগদ / Net Cash</span>
           <span className={`text-xl font-bold ${t("cashIn") - t("cashOut") >= 0 ? "text-green-700" : "text-red-700"}`}>{money(t("cashIn") - t("cashOut"))}</span>
         </div>
       </div>
@@ -351,11 +351,11 @@ export default function DailyReportPage() {
           <div key={r.key} className="bg-white border rounded-lg p-3">
             <p className="font-bold text-brand-navy mb-1">{r.key || "(No shop selected)"}</p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-              <div className="flex justify-between"><span>Local Sales</span><b>{money(r.localSales)}</b></div>
-              <div className="flex justify-between"><span>Party Bill</span><b>{money(r.partyBill)}</b></div>
-              <div className="flex justify-between"><span>Expense</span><b className="text-red-600">{money(r.expense)}</b></div>
+              <div className="flex justify-between"><span>লোকাল বিক্রি / Local Sales</span><b>{money(r.localSales)}</b></div>
+              <div className="flex justify-between"><span>পার্টি বিল / Party Bill</span><b>{money(r.partyBill)}</b></div>
+              <div className="flex justify-between"><span>খরচ / Expense</span><b className="text-red-600">{money(r.expense)}</b></div>
               <div className="flex justify-between"><span>{r.profit >= 0 ? "Profit" : "Loss"}</span><b className={r.profit >= 0 ? "text-green-600" : "text-red-600"}>{money(Math.abs(r.profit))}</b></div>
-              <div className="flex justify-between col-span-2 border-t pt-1"><span>Net Cash</span><b className={r.net >= 0 ? "text-green-700" : "text-red-700"}>{money(r.net)}</b></div>
+              <div className="flex justify-between col-span-2 border-t pt-1"><span>নিট নগদ / Net Cash</span><b className={r.net >= 0 ? "text-green-700" : "text-red-700"}>{money(r.net)}</b></div>
             </div>
           </div>
         ))}
@@ -367,7 +367,7 @@ export default function DailyReportPage() {
         <div className="p-3 space-y-1 text-sm">
           <div className="flex justify-between"><span>Warehouse Stock Value</span><b>{money(warehouseValue)}</b></div>
           {Object.keys(shopValues).map(k => <div key={k} className="flex justify-between"><span>{k || "(No shop selected)"} — Stock Value</span><b>{money(shopValues[k])}</b></div>)}
-          <div className="flex justify-between border-t pt-1"><span className="font-bold">Total Stock Value</span><b className="text-brand-navy">{money(stockTotal)}</b></div>
+          <div className="flex justify-between border-t pt-1"><span className="font-bold">মোট স্টকের দাম / Total Stock Value</span><b className="text-brand-navy">{money(stockTotal)}</b></div>
           <div className="flex justify-between pt-2"><span>Total Due from Party</span><b className="text-green-600">{money(receivable)}</b></div>
           <div className="flex justify-between"><span>My Total Payable / Loan</span><b className="text-red-600">{money(totalDebt)}</b></div>
         </div>
@@ -408,7 +408,7 @@ export default function DailyReportPage() {
                   <p className="text-base text-gray-500">{KINDS[c.kind] || "Other"} • {c.forShop || "Shop not set"}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] text-gray-500">Due</p>
+                  <p className="text-[11px] text-gray-500">বাকি / Due</p>
                   <p className={`font-bold text-lg ${c.balance > 0 ? "text-red-600" : "text-green-600"}`}>{money(c.balance)}</p>
                   <div className="flex gap-1 justify-end mt-1">
                     <button onClick={() => openModal("creditor", { id: c.id, name: c.name, kind: c.kind || "Supplier", opening: "", forShop: c.forShop || "" })} className="p-1.5 text-blue-600 bg-blue-50 rounded"><Edit size={13} /></button>
@@ -456,7 +456,7 @@ export default function DailyReportPage() {
             <form onSubmit={handleModalSave} className="space-y-3">
               {modal === "creditor" && (
                 <>
-                  <div><label className="text-base font-bold">Name (who to pay)</label><input required className="w-full border-2 p-3 rounded-xl text-lg" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
+                  <div><label className="text-base font-bold">নাম / Name (who to pay)</label><input required className="w-full border-2 p-3 rounded-xl text-lg" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
                   <div>
                     <label className="text-base font-bold">Which shop's loan / payable?</label>
                     <div className="grid grid-cols-2 gap-2 mt-1">
@@ -467,7 +467,7 @@ export default function DailyReportPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="text-base font-bold">Type</label>
+                    <label className="text-base font-bold">ধরন / Type</label>
                     <select className="w-full border-2 p-3 rounded-xl text-lg" value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}>
                       {Object.keys(KINDS).map(k => <option key={k} value={k}>{KINDS[k]}</option>)}
                     </select>
@@ -478,7 +478,7 @@ export default function DailyReportPage() {
 
               {(modal === "debt" || modal === "pay" || modal === "edit") && (
                 <>
-                  <div><label className="text-xs font-medium">Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">তারিখ / Date</label><input type="date" required max={todayStr()} className="w-full border p-2 rounded" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
                   {modal === "pay" && (
                     <div>
                       <label className="text-xs font-medium">Paid from which shop</label>
@@ -488,14 +488,14 @@ export default function DailyReportPage() {
                     </div>
                   )}
                   {modal === "edit" && form.type === "PaidOut" && <p className="text-xs text-gray-500">Shop: {form.shop}</p>}
-                  <div><label className="text-xs font-medium">Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
-                  <div><label className="text-xs font-medium">Note (optional)</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">টাকা / Amount (৳)</label><input required type="number" step="any" className="w-full border p-2 rounded text-lg font-bold" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></div>
+                  <div><label className="text-xs font-medium">নোট (ইচ্ছা হলে) / Note</label><input className="w-full border p-2 rounded" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></div>
                 </>
               )}
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setModal("")} className="px-4 py-2 border rounded">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">Save</button>
+                <button type="button" onClick={() => setModal("")} className="px-4 py-2 border rounded">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded">সেভ করুন / Save</button>
               </div>
             </form>
           </div>

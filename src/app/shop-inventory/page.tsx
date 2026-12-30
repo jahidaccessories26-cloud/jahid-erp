@@ -202,7 +202,7 @@ export default function ShopInventoryPage() {
           <button onClick={() => router.push("/admin")} className="bg-gray-100 p-2 rounded-lg hover:bg-gray-200 transition">
             <ArrowLeft size={20} className="text-gray-600" />
           </button>
-          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">Shop Stock</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-brand-navy">দোকানের স্টক / Shop Stock</h2>
         </div>
         
         <div className="flex gap-2 w-full md:w-auto">
@@ -244,7 +244,7 @@ export default function ShopInventoryPage() {
         <div className="bg-white p-2 rounded-xl shadow-sm border border-gray-200 flex items-center gap-2 md:w-64">
           <Filter size={18} className="text-gray-400 ml-2" />
           <select className="w-full bg-transparent outline-none text-sm py-1 cursor-pointer font-medium text-gray-700" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-            <option value="All">All Categories</option>
+            <option value="All">সব / All Categories</option>
             {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
           </select>
         </div>
@@ -255,10 +255,10 @@ export default function ShopInventoryPage() {
           <table className="w-full text-left text-xs md:text-sm">
             <thead className="bg-gray-100 text-gray-600">
               <tr>
-                <th className="px-3 py-3 font-semibold">Product Details</th>
-                <th className="px-3 py-3 font-semibold text-center">Stock</th>
+                <th className="px-3 py-3 font-semibold">প্রোডাক্টের বিবরণ / Product Details</th>
+                <th className="px-3 py-3 font-semibold text-center">স্টক / Stock</th>
                 <th className="px-3 py-3 font-semibold text-right">Value (৳)</th>
-                <th className="px-3 py-3 font-semibold text-center">Action</th>
+                <th className="px-3 py-3 font-semibold text-center">কাজ / Action</th>
               </tr>
             </thead>
             <tbody>
@@ -271,7 +271,7 @@ export default function ShopInventoryPage() {
                     <div className="flex items-center gap-1 text-[10px] text-gray-500 mb-1">
                       <span>Cost ৳{item.costPrice || 0}</span>
                       <span>• Sale ৳</span>
-                      <input key={`${item.id}_${item.salePrice || 0}`} type="number" step="any" inputMode="decimal" placeholder="Price" defaultValue={item.salePrice || ""} onBlur={(e) => quickSavePrice(item, e.target.value)} className="w-16 border rounded px-1 py-0.5 text-[11px] font-bold text-green-700" />
+                      <input key={`${item.id}_${item.salePrice || 0}`} type="number" step="any" inputMode="decimal" placeholder="দাম / Price" defaultValue={item.salePrice || ""} onBlur={(e) => quickSavePrice(item, e.target.value)} className="w-16 border rounded px-1 py-0.5 text-[11px] font-bold text-green-700" />
                     </div>
                     <div className="text-[10px] text-gray-700 bg-gray-100 inline-block px-1.5 py-0.5 rounded">
                       {item.size && item.size !== "Unknown" ? item.size : ""} 
@@ -300,32 +300,32 @@ export default function ShopInventoryPage() {
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-5 rounded-xl shadow-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold text-brand-navy">Edit Shop Product</h3>
+              <h3 className="text-lg font-bold text-brand-navy">ঠিক করুন / Edit Shop Product</h3>
               <button onClick={() => setEditingItem(null)}><X size={20} className="text-gray-400 hover:text-red-500"/></button>
             </div>
             
             <form onSubmit={handleUpdateItem} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Product Name</label>
+                <label className="block text-xs font-medium mb-1">প্রোডাক্টের নাম / Product Name</label>
                 <input required className="w-full border p-2 rounded-lg text-sm" value={editData.productName} onChange={(e) => setEditData({...editData, productName: e.target.value})} />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Category</label>
+                <label className="block text-xs font-medium mb-1">ক্যাটাগরি / Category</label>
                 <input required className="w-full border p-2 rounded-lg text-sm" value={editData.category} onChange={(e) => setEditData({...editData, category: e.target.value})} />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Size</label>
+                  <label className="block text-xs font-medium mb-1">সাইজ / Size</label>
                   <input required className="w-full border p-2 rounded-lg text-sm" value={editData.size} onChange={(e) => setEditData({...editData, size: e.target.value})} />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Color</label>
+                  <label className="block text-xs font-medium mb-1">রঙ / Color</label>
                   <input required className="w-full border p-2 rounded-lg text-sm" value={editData.color} onChange={(e) => setEditData({...editData, color: e.target.value})} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Stock</label>
+                  <label className="block text-xs font-medium mb-1">স্টক / Stock</label>
                   <input required type="number" step="any" className="w-full border p-2 rounded-lg text-lg font-bold" value={editData.stock} onChange={(e) => setEditData({...editData, stock: Number(e.target.value)})} />
                 </div>
                 <div>
@@ -334,13 +334,13 @@ export default function ShopInventoryPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Sale Price (Tk) - used at sale time</label>
+                <label className="block text-xs font-medium mb-1">বিক্রির দাম / Sale Price (Tk) - used at sale time</label>
                 <input type="number" step="any" className="w-full border p-2 rounded-lg text-lg font-bold text-green-600" value={editData.salePrice} onChange={(e) => setEditData({...editData, salePrice: Number(e.target.value)})} />
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t mt-2">
-                <button type="button" onClick={() => setEditingItem(null)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">Save Changes</button>
+                <button type="button" onClick={() => setEditingItem(null)} className="px-4 py-2 border rounded-lg text-sm">বাতিল / Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-brand-navy text-white rounded-lg text-sm">সেভ করুন / Save Changes</button>
               </div>
             </form>
           </div>

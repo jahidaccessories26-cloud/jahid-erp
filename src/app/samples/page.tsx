@@ -140,7 +140,7 @@ export default function SamplesPage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
         <div>
           <div className="flex items-center gap-1 text-xs text-gray-500 mb-1">
-            <button onClick={() => setViewMode("garments")} className="hover:text-brand-navy">All Garments</button>
+            <button onClick={() => setViewMode("garments")} className="hover:text-brand-navy">সব / All Garments</button>
             {viewMode !== "garments" && <><span>/</span><button onClick={() => setViewMode("buyers")} className="hover:text-brand-navy">{selectedGarment}</button></>}
             {viewMode === "samples" && <><span>/</span><span className="text-brand-navy font-bold">{selectedBuyer}</span></>}
           </div>
@@ -159,7 +159,7 @@ export default function SamplesPage() {
 
       {/* By Shop */}
       <div className="flex flex-wrap gap-2 mb-4">
-        <button onClick={() => { setShopFilter("all"); setViewMode("garments"); }} className={`px-4 py-2 rounded-full text-sm font-bold border transition ${shopFilter === "all" ? "bg-brand-navy text-white border-brand-navy" : "bg-white text-gray-600 border-gray-200"}`}>All Shops ({samples.length})</button>
+        <button onClick={() => { setShopFilter("all"); setViewMode("garments"); }} className={`px-4 py-2 rounded-full text-sm font-bold border transition ${shopFilter === "all" ? "bg-brand-navy text-white border-brand-navy" : "bg-white text-gray-600 border-gray-200"}`}>সব দোকান / All Shops ({samples.length})</button>
         {shops.map(shop => (
           <button key={shop.id} onClick={() => { setShopFilter(shop.name); setViewMode("garments"); }} className={`px-4 py-2 rounded-full text-sm font-bold border transition ${shopFilter === shop.name ? "bg-[#C9A227] text-brand-navy border-[#C9A227]" : "bg-white text-gray-600 border-gray-200"}`}>{shop.name} ({shopCount(shop.name)})</button>
         ))}
@@ -196,7 +196,7 @@ export default function SamplesPage() {
             </div>
             
             <input required type="number" placeholder="Quantity" className="border p-2 rounded-lg" value={formData.quantity} onChange={(e) => setFormData({...formData, quantity: e.target.value})} />
-            <input placeholder="Description" className="border p-2 rounded-lg md:col-span-2" value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} />
+            <input placeholder="বিবরণ / Description" className="border p-2 rounded-lg md:col-span-2" value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} />
             
             <div className="md:col-span-2">
               <label className="block text-xs font-medium mb-1">Which shop's sample?</label>
@@ -210,7 +210,7 @@ export default function SamplesPage() {
               {staffList.map((staff) => <option key={staff.id} value={staff.email}>{staff.email}</option>)}
             </select>
           </div>
-          <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-lg font-medium text-sm w-full md:w-auto">Save Sample</button>
+          <button type="submit" className="bg-green-600 text-white px-6 py-2 rounded-lg font-medium text-sm w-full md:w-auto">স্যাম্পল সেভ করুন / Save Sample</button>
         </form>
       )}
 
@@ -304,15 +304,15 @@ export default function SamplesPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-4 rounded-xl shadow-lg w-full max-w-sm">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-base font-bold text-brand-navy">Edit Sample</h3>
+              <h3 className="text-base font-bold text-brand-navy">ঠিক করুন / Edit Sample</h3>
               <button onClick={() => setEditingSample(null)}><X size={20} className="text-gray-400 hover:text-red-500"/></button>
             </div>
             <form onSubmit={handleEditSample} className="text-sm space-y-3">
               <div><label className="block text-xs font-medium mb-1">Style No</label><input required className="w-full border p-1.5 rounded-lg" value={editSampleData.styleNo} onChange={(e) => setEditSampleData({...editSampleData, styleNo: e.target.value})} /></div>
               <div><label className="block text-xs font-medium mb-1">Item Name</label><input required className="w-full border p-1.5 rounded-lg" value={editSampleData.itemName} onChange={(e) => setEditSampleData({...editSampleData, itemName: e.target.value})} /></div>
-              <div><label className="block text-xs font-medium mb-1">Buyer Name</label><input required className="w-full border p-1.5 rounded-lg" value={editSampleData.buyerName} onChange={(e) => setEditSampleData({...editSampleData, buyerName: e.target.value})} /></div>
-              <div><label className="block text-xs font-medium mb-1">Quantity</label><input required type="number" className="w-full border p-1.5 rounded-lg" value={editSampleData.quantity} onChange={(e) => setEditSampleData({...editSampleData, quantity: e.target.value})} /></div>
-              <div><label className="block text-xs font-medium mb-1">Description</label><input className="w-full border p-1.5 rounded-lg" value={editSampleData.description} onChange={(e) => setEditSampleData({...editSampleData, description: e.target.value})} /></div>
+              <div><label className="block text-xs font-medium mb-1">পার্টির নাম / Buyer Name</label><input required className="w-full border p-1.5 rounded-lg" value={editSampleData.buyerName} onChange={(e) => setEditSampleData({...editSampleData, buyerName: e.target.value})} /></div>
+              <div><label className="block text-xs font-medium mb-1">পরিমাণ / Quantity</label><input required type="number" className="w-full border p-1.5 rounded-lg" value={editSampleData.quantity} onChange={(e) => setEditSampleData({...editSampleData, quantity: e.target.value})} /></div>
+              <div><label className="block text-xs font-medium mb-1">বিবরণ / Description</label><input className="w-full border p-1.5 rounded-lg" value={editSampleData.description} onChange={(e) => setEditSampleData({...editSampleData, description: e.target.value})} /></div>
               <div><label className="block text-xs font-medium mb-1">Which shop's sample?</label>
                 <select className="w-full border p-1.5 rounded-lg" value={editSampleData.shop} onChange={(e) => setEditSampleData({...editSampleData, shop: e.target.value})}>
                   <option value="">-- Select shop --</option>
@@ -320,8 +320,8 @@ export default function SamplesPage() {
                 </select>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setEditingSample(null)} className="px-3 py-1.5 border rounded-lg text-sm">Cancel</button>
-                <button type="submit" className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm">Save</button>
+                <button type="button" onClick={() => setEditingSample(null)} className="px-3 py-1.5 border rounded-lg text-sm">বাতিল / Cancel</button>
+                <button type="submit" className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm">সেভ করুন / Save</button>
               </div>
             </form>
           </div>
@@ -360,8 +360,8 @@ export default function SamplesPage() {
                 </select>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setUpdatingSample(null)} className="px-3 py-1.5 border rounded-lg text-sm">Cancel</button>
-                <button type="submit" className="px-3 py-1.5 bg-brand-navy text-white rounded-lg text-sm">Save</button>
+                <button type="button" onClick={() => setUpdatingSample(null)} className="px-3 py-1.5 border rounded-lg text-sm">বাতিল / Cancel</button>
+                <button type="submit" className="px-3 py-1.5 bg-brand-navy text-white rounded-lg text-sm">সেভ করুন / Save</button>
               </div>
             </form>
           </div>

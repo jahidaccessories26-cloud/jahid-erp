@@ -176,9 +176,9 @@ export default function PublicHome() {
           <a href="/" onClick={onLogoClick} aria-label="Jahid Accessories home"><img src="/logo-dark.svg" alt="Jahid Accessories" className="h-14 w-auto" /></a>
           <div className="text-center md:text-right text-white/80 text-sm leading-relaxed">
             <div>{ADDRESS} · {PHONE}</div>
-            <div>{EMAIL} · jahidaccessories.com</div>
+            <div className="text-base md:text-lg font-semibold text-white mt-1"><a href={`mailto:${EMAIL}`} className="hover:underline">{EMAIL}</a> · jahidaccessories.com</div>
             <div className="mt-2">© {new Date().getFullYear()} Jahid Accessories</div>
-            <div className="mt-1">Developed by <a href="https://sourceancode.com" target="_blank" rel="noreferrer" className="font-bold text-[#C9A227] hover:underline">SourceAnCode</a></div>
+            <div className="mt-2 text-base md:text-lg">Developed by <a href="https://sourceancode.com" target="_blank" rel="noreferrer" className="font-extrabold text-[#E3C565] hover:underline">SourceAnCode</a></div>
           </div>
         </div>
       </footer>

@@ -27,14 +27,14 @@ export default function LoginPage() {
         {error && <p className="text-red-500 text-sm mb-4 text-center">{error}</p>}
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
+            <label className="block text-sm font-medium mb-1">ইমেইল / Email</label>
             <input type="email" required className="w-full border p-2 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
+            <label className="block text-sm font-medium mb-1">পাসওয়ার্ড / Password</label>
             <input type="password" required className="w-full border p-2 rounded-lg" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          <button type="submit" className="w-full bg-brand-navy text-white py-2 rounded-lg font-medium hover:bg-brand-navy/90">Login</button>
+          <button type="submit" className="w-full bg-brand-navy text-white py-2 rounded-lg font-medium hover:bg-brand-navy/90">লগইন / Login</button>
         </form>
       </div>
     </div>
